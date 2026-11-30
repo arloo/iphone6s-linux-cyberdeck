@@ -1,0 +1,9 @@
+# Established Pongo procedure restored — 30 November 2026
+
+The new early `prepare` path introduced in1bf1cd0 failed on its first physical invocation before palera1n started. The exact cause was a Bash errexit assignment around filtered lsusb: no matching Pongo/Linux device normally returns1. The fake lsusb in the tests incorrectly returned0 for an empty match, so the sixteen wrapper tests and seven integration mocks did not expose the physical failure. Their passing results did not establish a working physical boot through the changed ordering.
+
+At the owner's direction, the actual Dell wrapper and private attended multiblock launcher were restored byte-for-byte from their pre-change backups. The added prepare mode, early preparation ordering, automatic port-recovery call and related live-gadget shortcuts are removed. The established sequence remains the prior attended launcher and original guarded single palera1n/Pongo load followed by the verified RAM-image upload. Its original fwupd handling, manual physical DFU procedure and temporary host-driver policies are retained exactly. No physical USB reset was executed by the failed prepare path.
+
+Source control now reflects the original live wrapper, including the device/interface udev guards and debug flag already present before1bf1cd0. The eight existing wrapper tests use the real lsusb no-match exit status1 and the existing literal rule layout. Restored-script byte equality, Bash syntax, project manifests and diff/privacy checks pass. A new physical Pongo success is not claimed by the rollback.
+
+The RAM image, all112 frozen image source hashes and storage acceptance remain unchanged. No new NAND attempt, mount, Write or backing release occurred. The exact failed-iteration evidence and previous scripts remain in the owner's private test records.

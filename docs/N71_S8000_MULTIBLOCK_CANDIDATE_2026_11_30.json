@@ -137,14 +137,5 @@
   "physical_preflight_result": "refused_before_NAND_attempt",
   "physical_preflight_report": "N71_S8000_MULTIBLOCK_PREFLIGHT_2026_11_30.md",
   "new_NAND_Reads_this_boot": 0,
-  "fresh_attended_boot_required_reason": "iOS recharge before the next power qualification",
-  "host_launch_USB_preparation_fix": {
-    "report": "N71_PONGO_HOST_PREPARATION_2026_11_30.md",
-    "wrapper_sha256": "20997293ba149be6e77dc59a3819b80daee34c45b2007b83b6b8fd68c9e20402",
-    "host_wrapper_tests_passed": 16,
-    "private_attended_launcher_integration_tests_passed": 7,
-    "physical_Pongo_load_after_fix_confirmed": false,
-    "identity_backup_same_port_witness_gates_unchanged": true,
-    "RAM_image_unchanged": true
-  }
+  "fresh_attended_boot_required_reason": "iOS recharge before the next power qualification"
 }
