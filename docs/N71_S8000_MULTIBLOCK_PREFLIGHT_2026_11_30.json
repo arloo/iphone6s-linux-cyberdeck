@@ -81,9 +81,18 @@
     "native_input_baseline_reverified_before_restart": true,
     "direct_kernel_restart_requested": true,
     "Linux_USB_disappeared": true,
-    "iOS_USB_return_confirmed": false,
-    "screen_state_confirmation_pending": true,
+    "iOS_USB_return_confirmed": true,
+    "screen_state_confirmation_pending": false,
     "last_pre_restart_capacity_percent": 93,
-    "further_blind_restart_or_USB_reset_attempted": false
+    "further_blind_restart_or_USB_reset_attempted": false,
+    "initial_40_second_USB_observation_timed_out": true,
+    "subsequent_iOS_identity_and_battery_query_succeeded": true,
+    "iOS_version": "15.7.9",
+    "subsequent_reported_battery_percent": 93,
+    "iOS_reports_BatteryIsCharging": true,
+    "iOS_reports_ExternalConnected": true,
+    "iOS_reports_ExternalChargeCapable": false,
+    "iOS_reports_FullyCharged": false,
+    "measured_sustained_positive_battery_current_qualified": false
   }
 }
