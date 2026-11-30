@@ -73,5 +73,17 @@
   "persistence": false,
   "DMA_release": false,
   "private_geometry_payloads_identifiers_keys_exported": false,
-  "next_action": "recharge_in_iOS_then_new_attended_RAM_boot_and_unchanged_preflight"
+  "next_action": "recharge_in_iOS_then_new_attended_RAM_boot_and_unchanged_preflight",
+  "recharge_handoff": {
+    "ordinary_reboot_left_initramfs_shell_running": true,
+    "RAM_only_mount_types_reverified": true,
+    "NAND_owner_and_attempt_markers_absent_before_restart": true,
+    "native_input_baseline_reverified_before_restart": true,
+    "direct_kernel_restart_requested": true,
+    "Linux_USB_disappeared": true,
+    "iOS_USB_return_confirmed": false,
+    "screen_state_confirmation_pending": true,
+    "last_pre_restart_capacity_percent": 93,
+    "further_blind_restart_or_USB_reset_attempted": false
+  }
 }

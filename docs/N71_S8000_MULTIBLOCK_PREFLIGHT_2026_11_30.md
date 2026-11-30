@@ -17,3 +17,7 @@ The physical seventeen-Read/SQ-CQ-wrap acceptance remains current at0b55130. The
 Recharge in iOS, then use the same hash-pinned candidate for a new owner-attended RAM boot. Verify identity, absence of a consumed epoch, native rollback/no pending worker and both unchanged full and immediate power windows before the one six-Read execution. A prior refusal never authorizes automatically retrying NAND. The near-full300mA guard stop does not authorize repeated charging leases.
 
 The image's prior2,039-test pass and the separately committed five near-full gate tests remain the recorded host evidence; no combined2,044-test run is claimed. This update changes documentation and measured state only. Raw logs, payloads/hashes, exact NAND coordinates, boot identifiers and SSH provisioning remain private.
+
+## Recharge handoff state
+
+Before restart the phone reported93%, with no storage owner, storage interfaces or attempt marker, native input restored and only RAM/system filesystem types mounted. Ordinary BusyBox reboot left the initramfs shell PID1 running. After independently rechecking those conditions, a direct kernel restart was requested; Linux USB disappeared, but iOS USB did not return within the observed40-second window. The physical screen/unlock state is pending owner confirmation. No further blind restart or USB reset followed. A requested restart is not recorded as a confirmed iOS boot or confirmed charging.
