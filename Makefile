@@ -44,3 +44,8 @@ build/n71-nbd-client-aarch64: experimental/storage/n71-nbd-client.c
 build/n71-nand-private-probe-aarch64: experimental/storage/n71-nand-private-probe.c experimental/storage/n71-gpt-prefix-core.h experimental/storage/n71-gpt-full-core.h experimental/storage/n71-apfs-superblock-core.h experimental/storage/n71-apfs-checkpoint-core.h experimental/storage/n71-apfs-checkpoint-pair-core.h experimental/storage/n71-retained-layout-core.h
 	mkdir -p build
 	$(CC) $(CFLAGS) -Werror -o $@ $<
+
+# Explicit mixed-size six-Read qualification; no autostart.
+build/n71-nand-multiblock-probe-aarch64: experimental/storage/n71-nand-multiblock-probe.c
+	mkdir -p build
+	$(CC) $(CFLAGS) -Werror -o $@ $<

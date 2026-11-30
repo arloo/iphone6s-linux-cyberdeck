@@ -68,3 +68,13 @@ class ReserveGateTests(unittest.TestCase):
         for q in s:q.update(capacity=80,charge_now=1000000,charge_full=1250000)
         r=G.qualify(s,plan="cq-wrap-17")
         self.assertEqual(r["minimum_reserve_windows"],11)
+
+    def test_six_read_multiblock_budget_is_explicit_and_preserves_existing_plans(self):
+        r=G.qualify(fixture(),plan="multiblock-6")
+        self.assertEqual(r["trial_plan"],"multiblock-6")
+        self.assertEqual((r["planning_current_uA"],r["planning_duration_s"],r["planning_charge_uAh"],r["required_reserve_windows"]),(1000000,300,83334,10))
+        self.assertFalse(r["charger_rearm_authorized"] or r["physical_endurance_qualified"])
+        self.assertEqual(G.qualify(fixture())["planning_duration_s"],120)
+        self.assertEqual(G.qualify(fixture(),plan="cq-wrap-17")["planning_duration_s"],300)
+        s=fixture();s[4]["charge_now"]=999999
+        with self.assertRaises(ValueError):G.qualify(s,plan="multiblock-6")

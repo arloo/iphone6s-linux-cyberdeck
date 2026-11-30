@@ -39,7 +39,13 @@ static inline int n71_ro_block_pair_admissible(const struct n71_ro_block_flow *f
 {
     return n71_read_pair_base_valid(base) && f && r && f->active==1U && !f->closed && !f->failed &&
         !f->pending && f->admitted<N71_READ_SERIES_COUNT && f->delivered==f->admitted &&
-        r->is_read==1U && r->bytes==4096U && r->segments==1U && !r->offset &&
+        r->is_read==1U &&
+#if N71_MULTIBLOCK_PLAN
+        r->bytes==n71_read_payload_bytes(f->admitted) &&
+#else
+        r->bytes==4096U &&
+#endif
+        r->segments==1U && !r->offset &&
         r->trusted_bio==1U && r->trusted_page==1U &&
         r->sector==8ULL*n71_read_pair_lba(base,f->admitted);
 }
@@ -91,7 +97,12 @@ static inline int n71_ro_probe_request_valid(unsigned int active,
         unsigned long long offset,unsigned long long bytes)
 {
     return active==1U && !failed && step<N71_READ_SERIES_COUNT &&
-        n71_read_pair_base_valid(base) && bytes==4096ULL &&
+        n71_read_pair_base_valid(base) &&
+#if N71_MULTIBLOCK_PLAN
+        bytes==n71_read_payload_bytes(step) &&
+#else
+        bytes==4096ULL &&
+#endif
         offset==4096ULL*n71_read_pair_lba(base,step);
 }
 #endif

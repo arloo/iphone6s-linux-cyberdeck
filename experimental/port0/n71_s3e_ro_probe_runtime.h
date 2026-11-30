@@ -44,14 +44,18 @@ static ssize_t n71_ro_probe_read(struct file *file,char __user *out,
     if (rc || READ_ONCE(n71_ro_probe.failed)) {if (!rc) rc=-EIO;goto fail;}
     /* The only source is the retained, validated CPU target; no direct DMA
      * mapping, snapshots from another step, sector logging or hashing. */
+    #if N71_MULTIBLOCK_PLAN
+    if (copy_to_user(out,n71_ro_block_memory.target[step],n71_read_payload_bytes(step))) {
+#else
     if (copy_to_user(out,n71_ro_block_memory.target[step],4096)) {
+#endif
         rc=-EFAULT;goto fail;
     }
     n71_ro_probe.next=step+1U;
     WRITE_ONCE(n71_ro_probe.copied,step+1U);
-    *offset+=4096;
+    *offset+=n71_read_payload_bytes(step);
     if (step==N71_READ_SERIES_COUNT-1U) complete(&n71_ro_probe.consumed);
-    rc=4096;goto out;
+    rc=n71_read_payload_bytes(step);goto out;
 fail:
     WRITE_ONCE(n71_ro_probe.failed,true);
     complete(&n71_ro_probe.request);

@@ -4,7 +4,7 @@
 
 Caller must separately attest board/boot/artifacts, unused epoch, direct USB and
 native charger stop plus verified original-input rollback. The legacy four-read
-protocol requires its native guard-stop; cq-wrap-17 also permits a separately
+protocol requires its native guard-stop; cq-wrap-17 and multiblock-6 permit a separately
 attested normal native-only module exit. Neither permits charger rearm. This function
 never controls power or submits I/O. The current/duration figures are planning
 assumptions, not measured peak-current limits or a qualified endurance claim.
@@ -17,7 +17,7 @@ from pathlib import Path
 
 # Named protocols only: callers cannot lower a duration or energy margin.
 # The legacy admission remains byte-for-byte equivalent in its measurements.
-PLANS = {"four-read": (120,25), "cq-wrap-17": (300,10)}
+PLANS = {"four-read": (120,25), "cq-wrap-17": (300,10), "multiblock-6": (300,10)}
 
 def qualify(samples: list[dict], *, plan: str = "four-read") -> dict:
     if type(plan) is not str or plan not in PLANS:raise ValueError("unknown_storage_plan")

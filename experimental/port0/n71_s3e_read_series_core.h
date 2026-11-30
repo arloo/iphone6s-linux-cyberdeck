@@ -15,7 +15,13 @@
 #if (N71_CQ_WRAP_PLAN != 0 && N71_CQ_WRAP_PLAN != 1) || (N71_CQ_WRAP_PLAN && N71_GPT_FULL_PLAN)
 #error Unsupported or mixed CQ wrap qualification plan
 #endif
-#define N71_READ_SERIES_COUNT (N71_CQ_WRAP_PLAN ? 17U : N71_GPT_FULL_PLAN ? 5U : 4U)
+#ifndef N71_MULTIBLOCK_PLAN
+#define N71_MULTIBLOCK_PLAN 0
+#endif
+#if (N71_MULTIBLOCK_PLAN != 0 && N71_MULTIBLOCK_PLAN != 1) || (N71_MULTIBLOCK_PLAN && (N71_CQ_WRAP_PLAN || N71_GPT_FULL_PLAN))
+#error Unsupported or mixed multiblock qualification plan
+#endif
+#define N71_READ_SERIES_COUNT (N71_MULTIBLOCK_PLAN ? 6U : N71_CQ_WRAP_PLAN ? 17U : N71_GPT_FULL_PLAN ? 5U : 4U)
 /* Original bounded arithmetic following standard NVMe queue semantics.
  * Slots/doorbells wrap; tags, CIDs and data/SGL/snapshot frames do not. */
 static inline unsigned int n71_read_queue_slot(unsigned int step)
@@ -32,19 +38,63 @@ static inline unsigned int n71_read_cq_phase(unsigned int step)
 }
 #define N71_READ_SERIES_DMA_PAGES (2U*N71_READ_SERIES_COUNT)
 #define N71_READ_SERIES_PAGES (3U*N71_READ_SERIES_COUNT)
+#define N71_READ_MAX_BYTES (N71_MULTIBLOCK_PLAN ? 16384U : 4096U)
+#define N71_READ_CPU_BYTES (N71_MULTIBLOCK_PLAN ? 32768U : N71_RO_HOST_FRAME_BYTES)
+/* Four 4KiB references then two 16KiB Reads, all independent allocations.
+ * TCB/SGL pages remain 16KiB; data/snapshot/target guards have 32KiB backing. */
+static inline unsigned int n71_read_extent_lbas(unsigned int step)
+{
+    return step<N71_READ_SERIES_COUNT ? (N71_MULTIBLOCK_PLAN && step>=4U ? 4U : 1U) : 0U;
+}
+static inline unsigned int n71_read_payload_bytes(unsigned int step)
+{
+    return 4096U*n71_read_extent_lbas(step);
+}
+static inline unsigned int n71_read_allocation_bytes(unsigned int index)
+{
+    return N71_MULTIBLOCK_PLAN && (index>=N71_READ_SERIES_DMA_PAGES || !(index&1U)) ? 32768U : N71_RO_HOST_FRAME_BYTES;
+}
+static inline unsigned int n71_read_staged_frame_bytes(unsigned int index)
+{
+    return N71_MULTIBLOCK_PLAN && index<N71_READ_SERIES_COUNT ? 32768U : N71_RO_HOST_FRAME_BYTES;
+}
+#if N71_MULTIBLOCK_PLAN
+static inline void n71_multiblock_mark(unsigned char *p,unsigned long long seed)
+{
+    unsigned int i;
+    for(i=0;i<32768U/8U;i++)n71_ro_le64(p+8U*i,n71_lba0_mark_word(seed,i));
+}
+static inline int n71_multiblock_data_state(const unsigned char *p,unsigned int step,
+        unsigned long long seed,unsigned int *changed)
+{
+    unsigned int i,n=0,words=n71_read_payload_bytes(step)/8U;
+    if(!p || !changed || !words)return -1;
+    for(i=0;i<words;i++)if(n71_ro_get_le64(p+8U*i)!=n71_lba0_mark_word(seed,i))n++;
+    *changed=n;
+    for(i=words;i<32768U/8U;i++)if(n71_ro_get_le64(p+8U*i)!=n71_lba0_mark_word(seed,i))return -1;
+    return n==words;
+}
+static inline int n71_multiblock_mode_valid(unsigned int enabled,unsigned int block,
+        unsigned int probe,unsigned int pair,unsigned int base,unsigned int tail,
+        unsigned int series,unsigned int single)
+{
+    return enabled==1U && block==1U && probe==1U && pair==1U &&
+        base<=N71_RO_PHYSICAL_NSZE-4U && !tail && !series && !single;
+}
+#endif
 /* One explicit consecutive pair per epoch, within the accepted namespace.
  * Legacy wrappers still bind base0; runtime separately gates new selection. */
 static inline int n71_read_pair_base_valid(unsigned int base)
 {
-    return N71_GPT_FULL_PLAN ? base==1U : base<=N71_RO_PHYSICAL_NSZE-2U;
+    return N71_MULTIBLOCK_PLAN ? base<=N71_RO_PHYSICAL_NSZE-4U : N71_GPT_FULL_PLAN ? base==1U : base<=N71_RO_PHYSICAL_NSZE-2U;
 }
 static inline unsigned int n71_read_pair_lba(unsigned int base,unsigned int step)
 {
-    return N71_GPT_FULL_PLAN ? base+step : base+(step&1U);
+    return N71_MULTIBLOCK_PLAN ? base+(step<4U ? step : 0U) : N71_GPT_FULL_PLAN ? base+step : base+(step&1U);
 }
 static inline unsigned int n71_read_series_lba(unsigned int step)
 {
-    return N71_GPT_FULL_PLAN ? 1U+step : step & 1U;
+    return N71_MULTIBLOCK_PLAN ? (step<4U ? step : 0U) : N71_GPT_FULL_PLAN ? 1U+step : step & 1U;
 }
 static inline unsigned long long n71_read_series_tag(unsigned int step)
 {
@@ -76,6 +126,9 @@ static inline int n71_read_pair_command(unsigned char *out,unsigned int step,
     command[1]=(unsigned char)flags;
     n71_ro_le16(command+2,step+1U);
     n71_ro_le64(command+24,n71_read_series_tag(step));
+#if N71_MULTIBLOCK_PLAN
+    n71_ro_le16(command+48,n71_read_extent_lbas(step)-1U); /* standard zero-based NLB */
+#endif
     for (i=0;i<N71_RO_CMD_BYTES;i++) out[i]=command[i];
     return 0;
 }
@@ -134,13 +187,20 @@ static inline int n71_read_series_frames_valid(
     if (!f || count>128U || (count&&!foreign)) return 0;
     for (i=0;i<N71_READ_SERIES_DMA_PAGES;i++) {
         unsigned long long pa=n71_read_series_frame(f,i);
-        if (!n71_ro_valid_host_frame(pa)) return 0;
+        if (!n71_ro_valid_host_frame(pa) || pa>N71_RO_DMA_ADDRESS_LIMIT-n71_read_staged_frame_bytes(i)) return 0;
+#if N71_MULTIBLOCK_PLAN
+        for(j=0;j<i;j++) {
+            unsigned long long q=n71_read_series_frame(f,j);
+            if(pa<q+n71_read_staged_frame_bytes(j) && q<pa+n71_read_staged_frame_bytes(i))return 0;
+        }
+#else
         for (j=0;j<i;j++) if (pa==n71_read_series_frame(f,j)) return 0;
+#endif
         for (j=0;j<count;j++) {
             unsigned long long p=foreign[j].pa,n=foreign[j].bytes;
             if (!n || p>=N71_RO_DMA_ADDRESS_LIMIT ||
                 n>N71_RO_DMA_ADDRESS_LIMIT-p ||
-                (pa<p+n && p<pa+N71_RO_HOST_FRAME_BYTES)) return 0;
+                (pa<p+n && p<pa+n71_read_staged_frame_bytes(i))) return 0;
         }
     }
     return 1;
@@ -172,11 +232,20 @@ static inline int n71_read_series_stage(unsigned char *tcb,
     }
     for (i=0;i<N71_READ_SERIES_COUNT;i++) {
         unsigned char *slot=tcb+(i+1U)*N71_RO_TCB_BYTES;
+        #if N71_MULTIBLOCK_PLAN
+        for(j=0;j<n71_read_extent_lbas(i);j++)
+            n71_ro_le32(sgl[i]+4U*j,(unsigned int)((f->data[i]>>12)+j));
+#else
         n71_ro_le32(sgl[i],(unsigned int)(f->data[i]>>12));
+#endif
         n71_ro_le32(slot,0x200U);
         n71_ro_le32(slot+8,(unsigned int)(f->data[i]>>12));
         n71_ro_le64(slot+16,f->sgl[i]);
+        #if N71_MULTIBLOCK_PLAN
+        n71_ro_le32(slot+4,n71_read_extent_lbas(i));
+#else
         n71_ro_le32(slot+4,1U);
+#endif
     }
     return 0;
 }

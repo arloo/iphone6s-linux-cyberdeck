@@ -25,3 +25,7 @@ A later unused-epoch window was refused by the initial90% criterion: FCC changed
 ## Separately named 17-Read budget
 
 The default `four-read` protocol retains its original 120-second/25-window model. The [prepared CQ-wrap trial](N71_S8000_CQ_WRAP_TRIAL_2026_11_27.md) must explicitly select `cq-wrap-17`: 1 A for 300 seconds, 83,334 uAh rounded upward, at least ten reserve windows. Electrical, gauge, absolute-reserve and timing limits are unchanged; unsupported plan names refuse. This is preparation evidence, not endurance qualification or permission to rearm the native charger.
+
+## Separately named six-command multiblock candidate
+
+The [prepared mixed-size trial](N71_S8000_MULTIBLOCK_TRIAL_2026_11_30.md) explicitly selects `multiblock-6`: the same1A/300s,83,334uAh and ten-window model as CQ-wrap, with unchanged electrical/gauge/timing limits. A verified normal native-only module exit is allowed for this named plan. This admits neither charger rearm nor new NAND I/O in a consumed epoch. Preparation remains separate from physical multiblock/endurance acceptance.

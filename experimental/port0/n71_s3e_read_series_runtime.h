@@ -26,6 +26,7 @@ static struct {
     unsigned int sq_wraps,cq_wraps,reused_slot_checks;
 #endif
 } n71_read_series_memory;
+#if !N71_MULTIBLOCK_PLAN
 static int n71_read_series_claim(u64 pa,
         const struct n71_s3e_ro_foreign_range *foreign,
         unsigned int count,unsigned int previous)
@@ -41,6 +42,28 @@ static int n71_read_series_claim(u64 pa,
     }
     return 0;
 }
+#endif
+#if N71_MULTIBLOCK_PLAN
+/* Two-page intervals are checked before CPU writes or DMA mapping. */
+static int n71_multiblock_claim(u64 pa,unsigned int bytes,
+        const struct n71_s3e_ro_foreign_range *foreign,unsigned int count,
+        unsigned int previous)
+{
+    unsigned int off,j;
+    if(bytes!=PAGE_SIZE && bytes!=2U*PAGE_SIZE)return -EPERM;
+    for(off=0;off<bytes;off+=PAGE_SIZE) {
+        int rc=n71_ro_io_dma_claim_valid(pa+off,foreign,count,4);
+        if(rc)return rc;
+    }
+    for(j=0;j<previous;j++) {
+        u64 old;
+        if(!n71_read_series_memory.page[j])return -EPERM;
+        old=virt_to_phys(n71_read_series_memory.page[j]);
+        if(pa<old+n71_read_allocation_bytes(j) && old<pa+bytes)return -EBUSY;
+    }
+    return 0;
+}
+#endif
 static int n71_read_series_prepare(void *ctx)
 {
     struct device *d=n71_nvmmu_memory.dev;
@@ -50,7 +73,10 @@ static int n71_read_series_prepare(void *ctx)
     bool cpu[N71_READ_SERIES_DMA_PAGES]={0},cpu_tcb=false;
     unsigned int count,i,j;
     int rc=-EPERM;
-#if N71_CQ_WRAP_PLAN
+#if N71_MULTIBLOCK_PLAN
+    BUILD_BUG_ON(N71_READ_SERIES_COUNT!=6U || PAGE_SIZE!=16384U);
+    BUILD_BUG_ON(N71_READ_MAX_BYTES!=PAGE_SIZE || N71_READ_CPU_BYTES!=2U*PAGE_SIZE);
+#elif N71_CQ_WRAP_PLAN
     BUILD_BUG_ON(N71_READ_SERIES_COUNT!=17U || N71_RO_Q_ENTRIES!=16U);
     BUILD_BUG_ON(N71_READ_SERIES_COUNT>=N71_RO_TCB_COUNT);
 #else
@@ -68,15 +94,27 @@ static int n71_read_series_prepare(void *ctx)
     for (i=0;i<N71_READ_SERIES_PAGES;i++) {
         u64 pa;
         if (n71_read_series_memory.page[i]) {rc=-EPERM;goto out;}
+        #if N71_MULTIBLOCK_PLAN
+        n71_read_series_memory.page[i]=(void *)__get_free_pages(GFP_KERNEL,n71_read_allocation_bytes(i)==2U*PAGE_SIZE ? 1U : 0U);
+#else
         n71_read_series_memory.page[i]=(void *)__get_free_page(GFP_KERNEL);
+#endif
         if (!n71_read_series_memory.page[i]) {rc=-ENOMEM;goto out;}
         pa=virt_to_phys(n71_read_series_memory.page[i]);
+        #if N71_MULTIBLOCK_PLAN
+        rc=n71_multiblock_claim(pa,n71_read_allocation_bytes(i),foreign,count,i);
+#else
         rc=n71_read_series_claim(pa,foreign,count,i);
+#endif
         if (rc) goto out; /* ownership before any zero/write */
+        #if N71_MULTIBLOCK_PLAN
+        memset(n71_read_series_memory.page[i],0,n71_read_allocation_bytes(i));
+#else
         memset(n71_read_series_memory.page[i],0,PAGE_SIZE);
+#endif
         if (i<N71_READ_SERIES_DMA_PAGES) {
             n71_read_series_memory.dma[i]=dma_map_single(d,
-                n71_read_series_memory.page[i],PAGE_SIZE,DMA_BIDIRECTIONAL);
+                n71_read_series_memory.page[i],n71_read_allocation_bytes(i),DMA_BIDIRECTIONAL);
             if (dma_mapping_error(d,n71_read_series_memory.dma[i])) {
                 rc=-EIO;goto out;
             }
@@ -104,7 +142,11 @@ static int n71_read_series_prepare(void *ctx)
         shadow[i]=(void *)__get_free_page(GFP_KERNEL);
         if (!shadow[i]) {rc=-ENOMEM;goto out;}
         pa=virt_to_phys(shadow[i]);
+        #if N71_MULTIBLOCK_PLAN
+        rc=n71_multiblock_claim(pa,PAGE_SIZE,foreign,count,N71_READ_SERIES_PAGES);
+#else
         rc=n71_read_series_claim(pa,foreign,count,N71_READ_SERIES_PAGES);
+#endif
         if (rc) goto out;
         for (j=0;j<i;j++)
             if (pa==virt_to_phys(shadow[j])) {rc=-EBUSY;goto out;}
@@ -118,9 +160,9 @@ static int n71_read_series_prepare(void *ctx)
     if (rc) {rc=-EPERM;goto out;}
     for (i=0;i<N71_READ_SERIES_DMA_PAGES;i++) {
         dma_sync_single_for_cpu(d,n71_read_series_memory.dma[i],
-                               PAGE_SIZE,DMA_BIDIRECTIONAL);
+                               n71_read_allocation_bytes(i),DMA_BIDIRECTIONAL);
         cpu[i]=true;
-        if (memchr_inv(n71_read_series_memory.page[i],0,PAGE_SIZE)) {
+        if (memchr_inv(n71_read_series_memory.page[i],0,n71_read_allocation_bytes(i))) {
             rc=-EPROTO;goto out;
         }
     }
@@ -133,13 +175,17 @@ static int n71_read_series_prepare(void *ctx)
     for (i=0;i<N71_READ_SERIES_COUNT;i++) {
         n71_read_series_memory.seed[i]=get_random_u64();
         if (!n71_read_series_memory.seed[i]) n71_read_series_memory.seed[i]=i+1U;
+        #if N71_MULTIBLOCK_PLAN
+        n71_multiblock_mark(n71_read_series_memory.page[2*i],n71_read_series_memory.seed[i]);
+#else
         n71_lba0_mark(n71_read_series_memory.page[2*i],
                       n71_read_series_memory.seed[i]);
+#endif
         memcpy(n71_read_series_memory.page[2*i+1],sgl[i],PAGE_SIZE);
     }
     for (i=0;i<N71_READ_SERIES_DMA_PAGES;i++) {
         dma_sync_single_for_device(d,n71_read_series_memory.dma[i],
-                                  PAGE_SIZE,DMA_BIDIRECTIONAL);
+                                  n71_read_allocation_bytes(i),DMA_BIDIRECTIONAL);
         cpu[i]=false;
     }
     n71_read_series_memory.staged=true; /* retain from first publication */
@@ -150,14 +196,16 @@ static int n71_read_series_prepare(void *ctx)
     }
     dma_wmb();
     for (i=0;i<N71_READ_SERIES_COUNT;i++)
-        WRITE_ONCE(*(__le32 *)(live+(i+1U)*N71_RO_TCB_BYTES+4),cpu_to_le32(1));
+        WRITE_ONCE(*(__le32 *)(live+(i+1U)*N71_RO_TCB_BYTES+4),cpu_to_le32(n71_read_extent_lbas(i)));
     dma_sync_single_for_device(d,n71_nvmmu_memory.dma[0],
                               PAGE_SIZE,DMA_BIDIRECTIONAL);
     cpu_tcb=false;dma_wmb();
     rc=n71_lba0_invalidate_pre_bme(ctx); /* same owned pre-BME flush contract */
     if (rc) goto out;
     n71_read_series_memory.prepared=true;
-#if N71_CQ_WRAP_PLAN
+#if N71_MULTIBLOCK_PLAN
+    pr_info("n71-s3e-p0: MULTIBLOCK_PREPARED count=6 singles=4 bulk=2 bulk_bytes=16384 data_backing_bytes=32768 single_guard_bytes=28672 bulk_guard_bytes=16384 TCB_SGL_entries=1,1,1,1,4,4 unique_tags=6 DMA_data_reuse=NO cc_off=1 bme_off=1 tag0_unchanged=YES addresses_redacted=YES\n");
+#elif N71_CQ_WRAP_PLAN
     pr_info("n71-s3e-p0: CQ_WRAP_PREPARED count=17 queue_entries=16 unique_tags=17 fresh_DMA_pages=34 CPU_snapshots=17 data_buffer_reuse=NO cc_off=1 bme_off=1 tag0_unchanged=YES addresses_redacted=YES\n");
 #elif N71_GPT_FULL_PLAN
     pr_info("n71-s3e-p0: GPT_FULL_PREPARED count=5 plan=1,2,3,4,5 tags=1,2,3,4,5 fresh_DMA_pages=10 CPU_snapshots=5 cc_off=1 bme_off=1 tag0_unchanged=YES addresses_redacted=YES\n");
@@ -169,7 +217,7 @@ out:
                               PAGE_SIZE,DMA_BIDIRECTIONAL);
     for (i=0;i<N71_READ_SERIES_DMA_PAGES;i++)
         if (cpu[i]) dma_sync_single_for_device(d,n71_read_series_memory.dma[i],
-                              PAGE_SIZE,DMA_BIDIRECTIONAL);
+                              n71_read_allocation_bytes(i),DMA_BIDIRECTIONAL);
     for (i=0;i<N71_READ_SERIES_COUNT+1U;i++)
         if (shadow[i]) free_page((unsigned long)shadow[i]); /* never DMA mapped */
     if (rc) {
@@ -324,11 +372,15 @@ static int n71_read_series_wait_data(void *ctx,unsigned int step)
     int state=-1;
     if (step>=N71_READ_SERIES_COUNT) return -EPERM;
     for (i=0;i<1000;i++) {
-        dma_sync_single_for_cpu(d,n71_read_series_memory.dma[2*step],PAGE_SIZE,DMA_BIDIRECTIONAL);
+        dma_sync_single_for_cpu(d,n71_read_series_memory.dma[2*step],n71_read_allocation_bytes(2*step),DMA_BIDIRECTIONAL);
         dma_rmb();
+        #if N71_MULTIBLOCK_PLAN
+        state=n71_multiblock_data_state(n71_read_series_memory.page[2*step],step,n71_read_series_memory.seed[step],&changed);
+#else
         state=n71_lba0_data_state(n71_read_series_memory.page[2*step],
                                   n71_read_series_memory.seed[step],&changed);
-        dma_sync_single_for_device(d,n71_read_series_memory.dma[2*step],PAGE_SIZE,DMA_BIDIRECTIONAL);
+#endif
+        dma_sync_single_for_device(d,n71_read_series_memory.dma[2*step],n71_read_allocation_bytes(2*step),DMA_BIDIRECTIONAL);
         n71_read_series_memory.data_polls[step]++;
         n71_read_series_memory.changed[step]=changed;
         n71_read_series_memory.guard_ok[step]=state>=0;
@@ -347,11 +399,11 @@ static int n71_read_series_snapshot(void *ctx,unsigned int step)
         !n71_read_series_memory.valid[step] || !n71_read_series_memory.acked[step] ||
         !n71_read_series_memory.data_arrived[step] ||
         !n71_read_series_memory.guard_ok[step]) return -EPERM;
-    dma_sync_single_for_cpu(d,n71_read_series_memory.dma[2*step],PAGE_SIZE,DMA_BIDIRECTIONAL);
+    dma_sync_single_for_cpu(d,n71_read_series_memory.dma[2*step],n71_read_allocation_bytes(2*step),DMA_BIDIRECTIONAL);
     dma_rmb();
     memcpy(n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+step],
-           n71_read_series_memory.page[2*step],N71_RO_BLOCK_BYTES);
-    dma_sync_single_for_device(d,n71_read_series_memory.dma[2*step],PAGE_SIZE,DMA_BIDIRECTIONAL);
+           n71_read_series_memory.page[2*step],n71_read_payload_bytes(step));
+    dma_sync_single_for_device(d,n71_read_series_memory.dma[2*step],n71_read_allocation_bytes(2*step),DMA_BIDIRECTIONAL);
     n71_read_series_memory.snapshot_valid[step]=true;
     n71_read_series_memory.completed=step+1U;
     pr_info("n71-s3e-p0: READ_SERIES_STEP index=%u lba=%u tag=%u cid=%u sqid=1 head=%u status=%04x cqe_valid=1 data_arrived=1 guard_ok=1 changed_words=%u snapshot_private=YES payload_redacted=YES\n",
@@ -368,15 +420,19 @@ static int n71_read_series_stable(void *ctx,unsigned int count)
     if (!count || count>N71_READ_SERIES_COUNT || count>n71_read_series_memory.completed) return -EPERM;
     for (i=0;i<count;i++) {
         if (!n71_read_series_memory.snapshot_valid[i]) return -EPERM;
-        dma_sync_single_for_cpu(d,n71_read_series_memory.dma[2*i],PAGE_SIZE,DMA_BIDIRECTIONAL);
+        dma_sync_single_for_cpu(d,n71_read_series_memory.dma[2*i],n71_read_allocation_bytes(2*i),DMA_BIDIRECTIONAL);
         dma_rmb();
         same=!memcmp(n71_read_series_memory.page[2*i],
-                     n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+i],N71_RO_BLOCK_BYTES);
+                     n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+i],n71_read_payload_bytes(i));
+        #if N71_MULTIBLOCK_PLAN
+        guard=n71_multiblock_data_state(n71_read_series_memory.page[2*i],i,n71_read_series_memory.seed[i],&changed)==1;
+#else
         guard=n71_lba0_data_state(n71_read_series_memory.page[2*i],
                                   n71_read_series_memory.seed[i],&changed)==1;
-        dma_sync_single_for_device(d,n71_read_series_memory.dma[2*i],PAGE_SIZE,DMA_BIDIRECTIONAL);
-        guard=guard && !memchr_inv((u8 *)n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+i]+N71_RO_BLOCK_BYTES,
-                                  0,PAGE_SIZE-N71_RO_BLOCK_BYTES);
+#endif
+        dma_sync_single_for_device(d,n71_read_series_memory.dma[2*i],n71_read_allocation_bytes(2*i),DMA_BIDIRECTIONAL);
+        guard=guard && !memchr_inv((u8 *)n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+i]+n71_read_payload_bytes(i),
+                                  0,n71_read_allocation_bytes(N71_READ_SERIES_DMA_PAGES+i)-n71_read_payload_bytes(i));
         if (!same || !guard) {
             n71_read_series_memory.stability_failed=true;
             return -EUCLEAN;
@@ -396,13 +452,25 @@ static int n71_read_series_compare(void *ctx)
             n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES],pages);
         return n71_read_series_memory.gpt_crc_ok ? 0 : -EUCLEAN;
     }
+#elif N71_MULTIBLOCK_PLAN
+    {
+        unsigned int i,j;
+        n71_read_series_memory.lba0_equal=n71_read_series_memory.lba1_equal=true;
+        for(i=4;i<6;i++)for(j=0;j<4;j++)
+            if(memcmp((u8 *)n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+i]+4096U*j,
+                      n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+j],4096U))
+                n71_read_series_memory.lba0_equal=false;
+        n71_read_series_memory.lba1_equal=!memcmp(n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+4],
+                           n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+5],16384U);
+        return n71_read_series_memory.lba0_equal && n71_read_series_memory.lba1_equal ? 0 : -EUCLEAN;
+    }
 #elif N71_CQ_WRAP_PLAN
     {
         unsigned int i;
         n71_read_series_memory.lba0_equal=n71_read_series_memory.lba1_equal=true;
         for(i=2;i<N71_READ_SERIES_COUNT;i++) {
             bool same=!memcmp(n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+(i&1U)],
-                              n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+i],N71_RO_BLOCK_BYTES);
+                              n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES+i],n71_read_payload_bytes(i));
             if(i&1U)n71_read_series_memory.lba1_equal &= same;
             else n71_read_series_memory.lba0_equal &= same;
         }
@@ -461,7 +529,11 @@ static int n71_read_series_once(void *ctx)
         rc,n71_read_series_memory.issued,r.accepted,r.snapshotted,r.stability_checks,
         n71_read_series_memory.lba0_equal,n71_read_series_memory.lba1_equal,
         !n71_read_series_memory.stability_failed,N71_READ_SERIES_COUNT,n71_series_flags());
-#if N71_CQ_WRAP_PLAN
+#if N71_MULTIBLOCK_PLAN
+    pr_info("n71-s3e-p0: MULTIBLOCK_ONCE rc=%d issued=%u accepted=%u snapshots=%u stability_checks=%u singles=4 bulk=2 bulk_bytes=16384 all_reference_slices_equal=%u bulk_repeats_equal=%u unique_tags=6 data_buffer_reuse=NO writes=NO DMA_release=NO\n",
+        rc,n71_read_series_memory.issued,r.accepted,r.snapshotted,r.stability_checks,
+        n71_read_series_memory.lba0_equal,n71_read_series_memory.lba1_equal);
+#elif N71_CQ_WRAP_PLAN
     pr_info("n71-s3e-p0: CQ_WRAP_ONCE rc=%d issued=%u accepted=%u snapshots=%u stability_checks=%u sq_wraps=%u cq_wraps=%u prior_slot_images_validated=%u phase0_completion_valid=%u unique_tags=17 all_pair_repeats_equal=%u no_data_buffer_reuse=YES writes=NO DMA_release=NO\n",
         rc,n71_read_series_memory.issued,r.accepted,r.snapshotted,r.stability_checks,
         n71_read_series_memory.sq_wraps,n71_read_series_memory.cq_wraps,n71_read_series_memory.reused_slot_checks,
