@@ -124,5 +124,12 @@
   "independent_DMA_retirement_proven": false,
   "DMA_release_authorized": false,
   "next_after_success": "bounded_complete_descriptor_scan_with_same_epoch_block_zero_UUID_binding",
-  "actual_geometry_and_payloads_exported": false
+  "actual_geometry_and_payloads_exported": false,
+  "alternative_power_protocol": "multiblock-6-near-full-11",
+  "alternative_power_required_reserve_windows": 11,
+  "alternative_power_minimum_RC_uAh": 916674,
+  "alternative_power_minimum_reported_and_RC_FCC_percent": 90,
+  "alternative_power_focused_tests_pass": 5,
+  "alternative_power_declared_before_any_NAND_attempt": true,
+  "image_rebuilt_for_power_alternative": false
 }
