@@ -28,7 +28,7 @@ Bluetooth security level 2 requires encryption; it does not prove MITM-authentic
 
 Evidence: [Wi-Fi](N71_NATIVE_WIFI_PHYSICAL_PASS_2026_11_16.json), [Bluetooth](N71_BLUETOOTH_PHYSICAL_PASS_2026_11_16.json), [Bluetooth runtime](N71_BLUETOOTH_RUNTIME_2026_11_16.md), [touch](N71_Z2_AUTOINIT_PHYSICAL_MULTITOUCH_PASS_2026_11_11.md), [engineering assessment](PROJECT_STATE_2026_11_16.md). The [older hardware snapshot](history/HARDWARE_STATUS_BEFORE_2026_11_16_REFRESH.md) is historical only.
 
-Physical storage progress: [seventeen exact Reads across one SQ/CQ wrap](N71_S8000_CQ_WRAP_SUCCESS_2026_11_27.md) are accepted. A [six-Read 4KiB/16KiB candidate](N71_S8000_MULTIBLOCK_TRIAL_2026_11_30.md) booted successfully, but its [power preflight](N71_S8000_MULTIBLOCK_PREFLIGHT_2026_11_30.md) refused before any NAND attempt; recharge and a new attended boot are next. Physical multiblock acceptance, complete scan, general storage, DMA release and mounting remain open.
+Physical storage progress: [six exact Reads with verified16KiB multiblock data](N71_S8000_MULTIBLOCK_SUCCESS_2026_11_30.md) are now physically accepted. Both bulk copies match all four independent reference sectors and each other, with complete guards, normal stop and all backing retained. The [earlier seventeen-Read SQ/CQ wrap](N71_S8000_CQ_WRAP_SUCCESS_2026_11_27.md) remains accepted history. Complete descriptor scan, newest-checkpoint selection, general storage, independent DMA retirement, mounting and persistence remain open.
 
 ## Current-session UI and recovery follow-up
 

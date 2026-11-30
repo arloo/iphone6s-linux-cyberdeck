@@ -22,7 +22,7 @@ The [temporary read-only kernel block bridge](N71_S8000_RO_BLOCK_BRIDGE_TRIAL_20
 
 Active target: **N71 / Samsung S8000**. N71m / S8003 remains deferred until compatible hardware is available.
 
-Physical storage progress: [seventeen exact Reads across one SQ/CQ wrap](N71_S8000_CQ_WRAP_SUCCESS_2026_11_27.md) are accepted. A [six-Read 4KiB/16KiB candidate](N71_S8000_MULTIBLOCK_TRIAL_2026_11_30.md) booted successfully, but its [power preflight](N71_S8000_MULTIBLOCK_PREFLIGHT_2026_11_30.md) refused before any NAND attempt; recharge and a new attended boot are next. Physical multiblock acceptance, complete scan, general storage, DMA release and mounting remain open.
+Physical storage progress: [six exact Reads with verified16KiB multiblock data](N71_S8000_MULTIBLOCK_SUCCESS_2026_11_30.md) are now physically accepted. Both bulk copies match all four independent reference sectors and each other, with complete guards, normal stop and all backing retained. The [earlier seventeen-Read SQ/CQ wrap](N71_S8000_CQ_WRAP_SUCCESS_2026_11_27.md) remains accepted history. Complete descriptor scan, newest-checkpoint selection, general storage, independent DMA retirement, mounting and persistence remain open.
 
 ## Achieved on physical N71
 

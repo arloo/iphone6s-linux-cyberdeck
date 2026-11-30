@@ -1,5 +1,13 @@
 # N71/S8000 internal NAND — authoritative Git acceptance checkpoint (2026-11-23)
 
+## Latest physical checkpoint: verified16KiB multiblock Reads — 2026-11-30
+
+One fresh owner-attended epoch completed four independent4KiB reference Reads and two16KiB Reads of their combined span. All six exact CQEs and guarded512/2,048-word arrivals pass, with six snapshots and seven stability checks. Both complete16KiB copies match every reference slice and each other. Six bios and six full private user copies pass; loader/helper return0.
+
+Exact SQ/CQ deletion, normal shutdown0/CSTS9 after1,960polls, disable0/CSTS0, BME-off and five50ms-spaced retained-RAM observations across six transfers pass. Interfaces are removed; original owner remains ref1/Live and every backing allocation is held. The complete legacy post-disable predicate set matches the previous CQ-wrap epoch. Independent global DMA retirement and any same-epoch retry/release remain unqualified/forbidden. [Physical report](N71_S8000_MULTIBLOCK_SUCCESS_2026_11_30.md); [sanitized acceptance](N71_S8000_MULTIBLOCK_ACCEPTANCE_2026_11_30.json).
+
+The established Pongo-then-RAM procedure was used, all twelve runtime hashes and112 frozen image source hashes pass, and both original full-reserve windows qualify. No100% requirement was applied. This accepts the bounded16KiB transport, not a full APFS descriptor scan, newest checkpoint, mount or persistence. Next: complete descriptor scan with same-epoch block-zero UUID binding and complete-group validation, in a new attended epoch.
+
 This page is the repository-side storage milestone ledger. **Git source, tests, the physical measurement archive and GitHub issues must agree**; no compile-time result is a physical NAND success. The owner-private original Apple kernelcache, raw NAND/user metadata and hardware identifiers stay outside Git. This checkpoint follows main commit `85c489166199ae8002d3655417f69646278d538b` and is updated with each subsequent evidence-backed change.
 
 ## Current physical checkpoint: seventeen Reads across the first SQ/CQ wrap — 2026-11-27

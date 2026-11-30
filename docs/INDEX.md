@@ -5,10 +5,12 @@ Reviewed 2026-11-17. Current guides lead; dated experiment reports preserve the 
 
 ## Current guides
 
+- [Physical16KiB multiblock Read acceptance — 2026-11-30](N71_S8000_MULTIBLOCK_SUCCESS_2026_11_30.md)
+- [Sanitized six-Read acceptance](N71_S8000_MULTIBLOCK_ACCEPTANCE_2026_11_30.json)
 - [Established Pongo procedure restored — 2026-11-30](N71_PONGO_PROVEN_PROCEDURE_RESTORED_2026_11_30.md)
 - [Multiblock image boot: power preflight refused before NAND — 2026-11-30](N71_S8000_MULTIBLOCK_PREFLIGHT_2026_11_30.md)
 - [Sanitized preflight measurements](N71_S8000_MULTIBLOCK_PREFLIGHT_2026_11_30.json)
-- [Prepared mixed4KiB/16KiB six-Read qualification — 2026-11-30](N71_S8000_MULTIBLOCK_TRIAL_2026_11_30.md)
+- [Declared mixed4KiB/16KiB six-Read qualification — 2026-11-30](N71_S8000_MULTIBLOCK_TRIAL_2026_11_30.md)
 - [Sanitized multiblock candidate](N71_S8000_MULTIBLOCK_CANDIDATE_2026_11_30.json)
 
 - [Physical first SQ/CQ wrap: seventeen exact Reads — 2026-11-27](N71_S8000_CQ_WRAP_SUCCESS_2026_11_27.md)
