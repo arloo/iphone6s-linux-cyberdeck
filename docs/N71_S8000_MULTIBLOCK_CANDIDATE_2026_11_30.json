@@ -24,7 +24,7 @@
   "gzip_CPIO_roundtrip_verified": true,
   "storage_autoload": false,
   "helper_autostart": false,
-  "physically_booted": false,
+  "physically_booted": true,
   "hardware_loaded": false,
   "multiblock_physically_accepted": false,
   "fresh_attended_boot_required": true,
@@ -69,9 +69,11 @@
     "default_legacy_500mA_profile_still_explicitly_supported": true,
     "native_guards_unchanged": true,
     "new_startup_profile_selection_host_tested": true,
-    "new_startup_selection_physically_tested": false,
+    "new_startup_selection_physically_tested": true,
     "full_two_hour_duration_and_expiry_physically_qualified": false,
-    "automatic_renewal": false
+    "automatic_renewal": false,
+    "protective_rollback_physically_observed": true,
+    "sustained_positive_charging_physically_qualified": false
   },
   "launch_ios_minimum_percent": 15,
   "launch_expected_consumed_CQ_epoch_supported": true,
@@ -112,7 +114,7 @@
   "new_multiblock_host_tests": 10,
   "new_profile_selector_tests": 3,
   "private_boot_guard_mock_checks_pass": true,
-  "private_boot_guard_hardware_actions_executed": false,
+  "private_boot_guard_hardware_actions_executed": true,
   "legacy_mode_regression_tests_pass": true,
   "power_protocol": "multiblock-6",
   "planning_current_uA": 1000000,
@@ -131,5 +133,9 @@
   "alternative_power_minimum_reported_and_RC_FCC_percent": 90,
   "alternative_power_focused_tests_pass": 5,
   "alternative_power_declared_before_any_NAND_attempt": true,
-  "image_rebuilt_for_power_alternative": false
+  "image_rebuilt_for_power_alternative": false,
+  "physical_preflight_result": "refused_before_NAND_attempt",
+  "physical_preflight_report": "N71_S8000_MULTIBLOCK_PREFLIGHT_2026_11_30.md",
+  "new_NAND_Reads_this_boot": 0,
+  "fresh_attended_boot_required_reason": "iOS recharge before the next power qualification"
 }

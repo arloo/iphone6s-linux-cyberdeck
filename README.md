@@ -43,7 +43,7 @@ A pocket Linux cyberdeck built around an iPhone 6s: native touchscreen operation
 
 A [complete documentation index](docs/INDEX.md) links current guides and the retained detailed experiment catalog.
 
-Physical storage progress: [seventeen exact Reads across one SQ/CQ wrap](docs/N71_S8000_CQ_WRAP_SUCCESS_2026_11_27.md) are accepted. A [six-Read 4KiB/16KiB candidate](docs/N71_S8000_MULTIBLOCK_TRIAL_2026_11_30.md) is now prepared for a fresh attended boot; physical multiblock acceptance, complete scan, general storage, DMA release and mounting remain open.
+Physical storage progress: [seventeen exact Reads across one SQ/CQ wrap](docs/N71_S8000_CQ_WRAP_SUCCESS_2026_11_27.md) are accepted. A [six-Read 4KiB/16KiB candidate](docs/N71_S8000_MULTIBLOCK_TRIAL_2026_11_30.md) booted successfully, but its [power preflight](docs/N71_S8000_MULTIBLOCK_PREFLIGHT_2026_11_30.md) refused before any NAND attempt; recharge and a new attended boot are next. Physical multiblock acceptance, complete scan, general storage, DMA release and mounting remain open.
 
 ## Start here
 
