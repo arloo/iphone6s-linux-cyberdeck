@@ -17,8 +17,13 @@ elif cmd=='modprobe':
   if p.exists():p.rmdir()
  else:(base/'sys/module/apple_mfi_fastcharge').mkdir(parents=True,exist_ok=True)
 elif cmd=='lsusb':
- if args==['-d','05ac:4141'] and os.environ.get('TEST_PONGO','1')=='1':print('Bus 001 Device 002: ID 05ac:4141 Pongo')
-elif cmd=='palera1n':sys.exit(int(os.environ.get('TEST_PALERA_RC','0')))
+ for product in ('4141','4142'):
+  present=(os.environ.get('TEST_LIVE_'+product)=='1' or (product=='4141' and (base/'gadget_ready').exists() and os.environ.get('TEST_PONGO','1')=='1'))
+  if args==['-d','05ac:'+product] and present:print('Bus 001 Device 002: ID 05ac:'+product+' fixture')
+elif cmd=='pgrep':sys.exit(0 if args[-1]==os.environ.get('TEST_BUSY','') else 1)
+elif cmd=='palera1n':
+ (base/'gadget_ready').touch()
+ sys.exit(int(os.environ.get('TEST_PALERA_RC','0')))
 '''
 class Tests(unittest.TestCase):
  def setUp(self):
@@ -29,7 +34,7 @@ class Tests(unittest.TestCase):
   self.vendor_bytes=b'ACTION!="add", GOTO="drivers_end"\nENV{MODALIAS}=="?*", RUN{builtin}+="kmod load"\nLABEL="drivers_end"\n'
   self.vendor.write_bytes(self.vendor_bytes)
   (b/'hoolock/bin/Pongo.bin').write_bytes(b'FAKE TEST PONGO')
-  for name in ('udevadm','modprobe','lsusb'):
+  for name in ('udevadm','modprobe','lsusb','pgrep'):
    p=b/'bin'/name;p.write_text(FAKE);p.chmod(0o755)
   p=b/'hoolock/bin/palera1n';p.write_text(FAKE);p.chmod(0o755)
   text=(ROOT/'scripts/pongo-once-without-mfi-reload.sh').read_text()
@@ -48,8 +53,18 @@ class Tests(unittest.TestCase):
   e=self.events();self.assertLess(e.index('udevadm control --reload'),e.index('udevadm settle --timeout=10'))
   self.assertLess(e.index('udevadm settle --timeout=10'),e.index('modprobe -r apple_mfi_fastcharge'))
   self.assertLess(e.index('modprobe -r apple_mfi_fastcharge'),next(i for i,x in enumerate(e) if x.startswith('palera1n ')))
-  rule=self.rule.read_bytes();first,body=rule.split(b'\n',1);self.assertEqual(body,self.vendor_bytes)
-  self.assertIn(b'ENV{DEVTYPE}=="usb_device"',first);self.assertIn(b'GOTO="drivers_end"',first)
+  rule=self.rule.read_bytes();self.assertTrue(rule.endswith(self.vendor_bytes))
+  guards=rule[:-len(self.vendor_bytes)].decode().splitlines()
+  self.assertEqual(len(guards),10)
+  device=[x for x in guards if 'ENV{DEVTYPE}=="usb_device"' in x]
+  interfaces=[x for x in guards if 'ENV{DEVTYPE}=="usb_interface"' in x]
+  self.assertEqual(len(device),6);self.assertEqual(len(interfaces),4)
+  for product in ('12a8','1227','1281','1338','4141','4142'):
+   self.assertEqual(sum('ATTR{idProduct}=="'+product+'"' in x for x in device),1)
+  for product in ('1227','1281','1338','4141'):
+   self.assertEqual(sum('ATTRS{idProduct}=="'+product+'"' in x for x in interfaces),1)
+  self.assertFalse(any(p in x for x in interfaces for p in ('12a8','4142')))
+  self.assertTrue(all('GOTO="drivers_end"' in x for x in guards))
   self.assertIn('N71_PONGO_LIVE_USB_GADGET_05ac_4141_CONFIRMED',p.stdout)
   p=self.call('restore');self.assertEqual(p.returncode,0,p.stderr)
   self.assertFalse(self.rule.exists());self.assertFalse(self.policy.exists());self.assertEqual(self.vendor.read_bytes(),self.vendor_bytes)
@@ -70,4 +85,53 @@ class Tests(unittest.TestCase):
  def test_custom_etc_rule_blocks(self):
   (self.base/'etc/udev/rules.d/80-drivers.rules').write_text('CUSTOM\n')
   p=self.call();self.assertNotEqual(p.returncode,0);self.assertFalse(self.policy.exists())
+
+ def test_prepare_applies_policy_without_starting_loader(self):
+  p=self.call('prepare',TEST_PONGO='0',TEST_PALERA_RC='99');self.assertEqual(p.returncode,0,p.stderr)
+  self.assertTrue(self.policy.exists());self.assertTrue(self.rule.exists())
+  self.assertFalse((self.base/'sys/module/apple_mfi_fastcharge').exists())
+  self.assertFalse(any(x.startswith('palera1n ') for x in self.events()))
+  self.assertIn('N71_HOST_USB_PREPARED_NO_PALERA1N_NO_PHONE_BOOT',p.stdout)
+ def test_prepare_then_run_starts_loader_exactly_once(self):
+  self.assertEqual(self.call('prepare').returncode,0)
+  before=self.rule.read_bytes();p=self.call();self.assertEqual(p.returncode,0,p.stderr)
+  self.assertEqual(self.rule.read_bytes(),before)
+  self.assertEqual(sum(x.startswith('palera1n ') for x in self.events()),1)
+ def test_prepare_preserves_live_pongo_and_linux(self):
+  for product in ('4141','4142'):
+   p=self.call('prepare',**{'TEST_LIVE_'+product:'1'});self.assertEqual(p.returncode,0,p.stderr)
+   self.assertFalse(self.policy.exists());self.assertFalse(self.rule.exists())
+   self.assertTrue((self.base/'sys/module/apple_mfi_fastcharge').exists())
+   self.assertFalse(any(x.startswith(('modprobe ','udevadm ','palera1n ')) for x in self.events()))
+   self.assertIn('LIVE_PONGO_OR_LINUX_PRESERVED',p.stdout)
+ def test_prepare_refuses_active_loader_without_mutation(self):
+  p=self.call('prepare',TEST_BUSY='palera1n');self.assertNotEqual(p.returncode,0)
+  self.assertFalse(self.policy.exists());self.assertTrue((self.base/'sys/module/apple_mfi_fastcharge').exists())
+  self.assertFalse(any(x.startswith(('modprobe ','udevadm ','palera1n ')) for x in self.events()))
+ def test_prepare_upgrades_only_recognized_old_rule(self):
+  old='ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="12a8|1227|1281|1338|4141|4142", GOTO="drivers_end"'
+  self.rule.parent.mkdir(parents=True);self.rule.write_bytes(old.encode()+b'\n'+self.vendor_bytes)
+  p=self.call('prepare');self.assertEqual(p.returncode,0,p.stderr)
+  self.assertIn('N71_UDEV_DEVICE_AND_INTERFACE_RULE_UPGRADED',p.stdout)
+  self.assertEqual(len(self.rule.read_bytes()[:-len(self.vendor_bytes)].splitlines()),10)
+  self.assertEqual(self.call('restore').returncode,0)
+  self.assertFalse(self.rule.exists());self.assertFalse(self.policy.exists())
+ def test_prepare_bad_artifact_digest_prevents_changes(self):
+  (self.base/'hoolock/bin/Pongo.bin').write_bytes(b'WRONG')
+  p=self.call('prepare');self.assertNotEqual(p.returncode,0)
+  self.assertFalse(self.policy.exists());self.assertFalse(self.rule.exists())
+  self.assertTrue((self.base/'sys/module/apple_mfi_fastcharge').exists())
+ def test_prepare_foreign_symlink_is_preserved(self):
+  foreign=self.base/'foreign';foreign.write_text('KEEP')
+  self.rule.parent.mkdir(parents=True);self.rule.symlink_to(foreign)
+  p=self.call('prepare');self.assertNotEqual(p.returncode,0)
+  self.assertTrue(self.rule.is_symlink());self.assertEqual(foreign.read_text(),'KEEP')
+  self.assertFalse(self.policy.exists())
+ def test_prepare_generated_udev_rules_pass_real_syntax_validation(self):
+  import shutil
+  tool=shutil.which('udevadm')
+  if not tool:self.skipTest('udevadm not installed')
+  self.assertEqual(self.call('prepare').returncode,0)
+  p=subprocess.run([tool,'verify',str(self.rule)],capture_output=True,text=True)
+  self.assertEqual(p.returncode,0,p.stderr)
 if __name__=='__main__':unittest.main()
