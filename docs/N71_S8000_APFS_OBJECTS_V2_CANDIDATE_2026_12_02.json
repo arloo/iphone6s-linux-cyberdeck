@@ -70,5 +70,15 @@
   "full_descriptor_rescan": false,
   "existing_root_CPU_revalidation_passed": true,
   "original_NAND_Read_count_unchanged": 5,
-  "private_metadata_payload_or_hash_published": false
+  "private_metadata_payload_or_hash_published": false,
+  "host_only_owner_reserve_revision": {
+    "explicit_authorization_required": true,
+    "minimum_percent_with_authorization": 20,
+    "minimum_absolute_charge_uAh": 200001,
+    "external_charging_current_credited": false,
+    "temperature_upper_exclusive_tenths_C": 350,
+    "image_unchanged": true,
+    "qualification_tests_passed": 14,
+    "reference": "N71_S8000_APFS_OBJECTS_OWNER_RESERVE_2026_12_02.md"
+  }
 }

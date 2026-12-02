@@ -16,4 +16,28 @@ class ObjectEnergyTests(unittest.TestCase):
   for count in [True,11.0,'11',10,12,71,None]:
    with self.assertRaises(ValueError):G.qualify(samples(),planned_reads=count,native_rollback_verified=True)
   with self.assertRaises(ValueError):G.qualify(samples(),planned_reads=11)
+class OwnerAuthorizedLowSocTests(unittest.TestCase):
+ def low_samples(self, percent=28, rc=336000, fcc=1212000):
+  s=samples()
+  for x in s:x.update(capacity=percent,charge_now=rc,charge_full=fcc)
+  return s
+ def test_coherent_28_percent_reserve_without_charger_credit(self):
+  q=G.qualify(self.low_samples(),planned_reads=11,native_rollback_verified=True,owner_authorized_low_soc=True)
+  self.assertEqual(q['minimum_reported_and_RC_FCC_percent'],20)
+  self.assertEqual(q['minimum_reserve_windows'],5)
+  self.assertEqual(q['minimum_absolute_RC_uAh'],200001)
+  self.assertEqual(q['charger_current_credited_uA'],0)
+ def test_no_authorization_retains_historical_50_percent_policy(self):
+  with self.assertRaises(ValueError):G.qualify(self.low_samples(),planned_reads=11,native_rollback_verified=True)
+ def test_low_soc_does_not_relax_other_measurement_gates(self):
+  for field,value in [('temp',350),('voltage_now',4100000),('current_now',-500001),('health','Unknown'),('udc','not attached'),('capacity',19),('charge_full',1800000)]:
+   s=self.low_samples();s[-1][field]=value
+   with self.assertRaises(ValueError):G.qualify(s,planned_reads=11,native_rollback_verified=True,owner_authorized_low_soc=True)
+ def test_absolute_reserve_and_explicit_authorization_remain_required(self):
+  with self.assertRaises(ValueError):G.qualify(self.low_samples(20,200000,1000000),planned_reads=11,native_rollback_verified=True,owner_authorized_low_soc=True)
+  for value in [1,'yes',None]:
+   with self.assertRaises(ValueError):G.qualify(samples(),planned_reads=11,native_rollback_verified=True,owner_authorized_low_soc=value)
+ def test_descriptor_protocol_keeps_50_percent(self):
+  spec=importlib.util.spec_from_file_location('descriptor_energy',ROOT/'scripts/n71_descriptor_scan_energy_gate.py');base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
+  with self.assertRaises(ValueError):base.qualify(self.low_samples(),planned_reads=11,native_rollback_verified=True)
 if __name__=='__main__':unittest.main()

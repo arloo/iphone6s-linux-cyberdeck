@@ -12,6 +12,14 @@ import math
 
 
 def qualify(samples, *, planned_reads, native_rollback_verified=False):
+    return _qualify(samples, planned_reads=planned_reads,
+                    native_rollback_verified=native_rollback_verified,
+                    minimum_percent=50)
+
+
+def _qualify(samples, *, planned_reads, native_rollback_verified, minimum_percent):
+    if type(minimum_percent) is not int or minimum_percent not in (20, 50):
+        raise ValueError('unsupported_reserve_policy')
     if native_rollback_verified is not True:
         raise ValueError('native_rollback_required')
     if type(planned_reads) is not int or not 2 <= planned_reads <= 127:
@@ -34,9 +42,9 @@ def qualify(samples, *, planned_reads, native_rollback_verified=False):
         if sample.get('status') not in ('Charging', 'Discharging', 'Full', 'Not charging'):
             raise ValueError('unknown_gauge_status')
         rc, fcc = sample['charge_now'], sample['charge_full']
-        if not 50 <= sample['capacity'] <= 100 or not 0 < rc <= fcc:
+        if not minimum_percent <= sample['capacity'] <= 100 or not 0 < rc <= fcc:
             raise ValueError('insufficient_or_invalid_reserve')
-        if 100 * rc < 50 * fcc or abs(sample['capacity'] * fcc - 100 * rc) > 2 * fcc:
+        if 100 * rc < minimum_percent * fcc or abs(sample['capacity'] * fcc - 100 * rc) > 2 * fcc:
             raise ValueError('gauge_disagreement')
         if not 3600000 <= sample['voltage_now'] < 4100000:
             raise ValueError('cell_voltage')
@@ -59,7 +67,7 @@ def qualify(samples, *, planned_reads, native_rollback_verified=False):
                 minimum_percent=min(s['capacity'] for s in samples),
                 minimum_RC_uAh=min(rc),
                 minimum_RC_FCC_percent=round(min(100 * s['charge_now'] / s['charge_full'] for s in samples), 3),
-                minimum_reported_and_RC_FCC_percent=50,
+                minimum_reported_and_RC_FCC_percent=minimum_percent,
                 maximum_temperature_tenths_C=max(s['temp'] for s in samples),
                 minimum_cell_uV=min(s['voltage_now'] for s in samples),
                 maximum_cell_uV=max(s['voltage_now'] for s in samples),
