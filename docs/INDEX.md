@@ -5,6 +5,8 @@ Reviewed 2026-11-17. Current guides lead; dated experiment reports preserve the 
 
 ## Current guides
 
+- [Codex migration: exact operational handoff and preserved acceptance boundaries](CODEX_HANDOFF_2026_12_02.md)
+
 - [Latest physical acceptance: five mapped objects and reference graph; OMAP refused](N71_S8000_FIVE_OBJECTS_PHYSICAL_2026_12_02.md)
 - [Sanitized nine-Read physical measurement](N71_S8000_FIVE_OBJECTS_PHYSICAL_2026_12_02.json)
 
