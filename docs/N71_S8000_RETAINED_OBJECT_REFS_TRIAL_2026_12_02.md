@@ -9,3 +9,11 @@ The original bounded pair parser and same-container anchor/geometry validation r
 The original owner remains retained with its extra observer reference; the accepted 71-Read count does not change. Charging is not altered. This CPU-only observation neither validates the referenced objects nor authorizes another NAND operation in the consumed scan epoch. Actual object Reads require a newly prepared explicit plan and fresh attended RAM boot. This predeclared candidate has not yet been loaded at its initial commit.
 
 Before loading: all 2,096 host tests, HBPP audit and project/evidence validation pass. The exact-kernel AArch64 observer builds without warnings, and its retained-owner ABI size matches the original accepted ELF object symbol. This is host/build evidence only at this commit.
+
+## First CPU-only result and allocation-contract correction
+
+The first observer init returned -EPERM after acquiring its intentionally retained owner reference; no metadata node was published and no NAND command followed. Original ownership became ref2/Live, with all backing retained and charging unchanged. Source review identifies an overstrict new-observer predicate: the pinned original owner allocates contiguous order-1 CPU targets using __get_free_pages(GFP_KERNEL,1) without __GFP_COMP, so compound_order() does not report the allocation order. Requiring a compound head incorrectly rejects valid retained backing.
+
+The corrected observer preserves the exact owner/ABI/state/pointer/extent provenance and validates each constituent CPU page as valid, nonreserved, nonslab RAM with consecutive PFNs. It retains the head's non-tail/reference check, full-range CPU mapping checks, double copies, complete guards and unchanged state. Added phase-only diagnostics publish no identifiers or addresses. A new named CPU-only attempt is required for the corrected binary; the failed observer is not retried, its extra original-owner reference is never dropped, and the 71-Read storage budget remains unchanged.
+
+Correction validation before the new CPU-only call: all 2,097 host tests/HBPP/project checks pass; the corrected AArch64 observer rebuild is warning-free. The exact original-owner ELF and byte-identical retained field layout remain mandatory.

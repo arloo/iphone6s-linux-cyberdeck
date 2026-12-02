@@ -59,4 +59,13 @@ class ObjectPlanTests(unittest.TestCase):
         for line in s.splitlines():
             if 'pr_info(' in line:self.assertNotIn('expected_xid',line);self.assertNotIn('owner_state_addr',line)
 
+    def test_retained_order_one_without_compound_flag_uses_each_page_validation(self):
+        owner=(ROOT/'experimental/port0/n71_s3e_ro_block_runtime.h').read_text()
+        observer=(ROOT/'experimental/storage/n71-retained-object-refs-ro.c').read_text()
+        self.assertIn('__get_free_pages',owner)
+        self.assertNotIn('__GFP_COMP',owner)
+        self.assertNotIn('compound_order(page)',observer)
+        self.assertIn('j<N71_READ_CPU_BYTES/PAGE_SIZE',observer)
+        self.assertIn('page_to_pfn(part)!=page_to_pfn(page)+j',observer)
+
 if __name__=='__main__':unittest.main()

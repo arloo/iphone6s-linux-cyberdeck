@@ -87,7 +87,7 @@ static int __init refs_init(void)
  struct n71_apfs_checkpoint_pair_result pair;
  struct n71_apfs_checkpoint_pair_refs refs;
  unsigned char *copies=NULL;unsigned steps[3],offsets[3],i,j;
- unsigned long long relative;int rc=-EPERM;bool held=false;
+ unsigned long long relative;int rc=-EPERM;bool held=false;unsigned stage=0;
  BUILD_BUG_ON(PAGE_SIZE!=16384);
  BUILD_BUG_ON(sizeof(struct n71_retained_scan_owner)!=16U*N71_READ_SERIES_COUNT+112U);
  BUILD_BUG_ON(offsetof(struct n71_retained_scan_owner,target)!=8U*(N71_READ_SERIES_COUNT+2U));
@@ -105,18 +105,27 @@ static int __init refs_init(void)
     !n71_cpu_range_inside(owner_state_addr,sizeof(*state),(unsigned long)meta->mem[MOD_DATA].base,meta->mem[MOD_DATA].size)||
     !module_ram(owner_state_addr,sizeof(*state)))goto out;
  if(!try_module_get(owner))goto out;
- held=true;
+ held=true;stage=1;
  if(copy_from_kernel_nofault(state,(void *)owner_state_addr,sizeof(*state))||!closed(state))goto out;
+ stage=2;
  for(i=0;i<N71_READ_SERIES_COUNT;i++) {
   unsigned long a=(unsigned long)state->target[i];struct page *page;
   if(!a||(a&~PAGE_MASK)||!virt_addr_valid((void *)a)||
      !virt_addr_valid((void *)(a+N71_READ_CPU_BYTES-1U)))goto out;
   page=virt_to_page((void *)a);
-  if(PageReserved(page)||PageSlab(page)||PageTail(page)||page_count(page)<1||
-     compound_order(page)<get_order(N71_READ_CPU_BYTES))goto out;
+  if(PageReserved(page)||PageSlab(page)||PageTail(page)||page_count(page)<1)goto out;
+  /* The pinned owner uses __get_free_pages(GFP_KERNEL,1), without
+   * __GFP_COMP. Such retained order-1 allocations are contiguous RAM but
+   * are not compound pages; compound_order() would incorrectly reject them.
+   * Exact owner provenance supplies allocation size; verify every CPU page. */
+  for(j=0;j<N71_READ_CPU_BYTES/PAGE_SIZE;j++) {
+   struct page *part=virt_to_page((void *)(a+j*PAGE_SIZE));
+   if(!pfn_valid(page_to_pfn(part))||PageReserved(part)||PageSlab(part)||
+      PageTail(part)||page_to_pfn(part)!=page_to_pfn(page)+j)goto out;
+  }
   for(j=0;j<i;j++)if(state->target[i]==state->target[j])goto out;
  }
- steps[0]=0;offsets[0]=0;
+ stage=3;steps[0]=0;offsets[0]=0;
  steps[1]=1U+descriptor_index/4U;offsets[1]=4096U*(descriptor_index%4U);
  steps[2]=1U+selected_slot/4U;offsets[2]=4096U*(selected_slot%4U);
  for(i=0;i<3;i++)if(steps[i]>=N71_READ_SERIES_COUNT||offsets[i]+4096U>n71_read_payload_bytes(steps[i]))goto out;
@@ -129,16 +138,16 @@ static int __init refs_init(void)
     memcmp(state,state+1,sizeof(*state))||!closed(state+1))goto out;
  for(i=0;i<3;i++)if(memcmp(copies+i*N71_READ_CPU_BYTES,copies+(i+3U)*N71_READ_CPU_BYTES,N71_READ_CPU_BYTES)||
    memchr_inv(copies+i*N71_READ_CPU_BYTES+n71_read_payload_bytes(steps[i]),0,N71_READ_CPU_BYTES-n71_read_payload_bytes(steps[i])))goto out;
- relative=N71_SCAN_DESCRIPTOR_REL+(unsigned long long)descriptor_index;
+ stage=4;relative=N71_SCAN_DESCRIPTOR_REL+(unsigned long long)descriptor_index;
  if(n71_apfs_checkpoint_pair_parse(copies+N71_READ_CPU_BYTES+offsets[1],copies+2U*N71_READ_CPU_BYTES+offsets[2],4096U,
      partition_blocks,relative,&pair,&refs)||
     refs.spaceman_block!=expected_spaceman_block||refs.reaper_block!=expected_reaper_block||
     refs.omap_block!=expected_omap_block||
     n71_layout_le64(copies+2U*N71_READ_CPU_BYTES+offsets[2]+16U)!=expected_xid)goto out;
- rc=n71_obj_plan_from_pair(copies,copies+N71_READ_CPU_BYTES+offsets[1],
+ stage=5;rc=n71_obj_plan_from_pair(copies,copies+N71_READ_CPU_BYTES+offsets[1],
     copies+2U*N71_READ_CPU_BYTES+offsets[2],partition_blocks,relative,metadata,sizeof(metadata),&metadata_bytes);
  if(rc)goto out;
- refs_attr.size=metadata_bytes;refs_kobj=kobject_create_and_add("n71_apfs_next_refs",kernel_kobj);
+ stage=6;refs_attr.size=metadata_bytes;refs_kobj=kobject_create_and_add("n71_apfs_next_refs",kernel_kobj);
  if(!refs_kobj){rc=-ENOMEM;goto out;}
  rc=sysfs_create_bin_file(refs_kobj,&refs_attr);
  if(rc){kobject_put(refs_kobj);refs_kobj=NULL;goto out;}
@@ -147,7 +156,7 @@ static int __init refs_init(void)
  if(copies){memzero_explicit(copies,6U*N71_READ_CPU_BYTES);kvfree(copies);}
  kvfree(state);kfree(meta);
  if(rc){memzero_explicit(metadata,sizeof(metadata));metadata_bytes=0;}
- pr_info("n71-retained-objects: RESULT rc=%d owner_reference_acquired=%u owner_reference_retained=YES CPU_only=YES no_owner_call_or_MMIO=YES DMA_release=NO\n",rc,held);
+ pr_info("n71-retained-objects: RESULT rc=%d owner_reference_acquired=%u stage=%u owner_reference_retained=YES CPU_only=YES no_owner_call_or_MMIO=YES DMA_release=NO\n",rc,held,stage);
  return rc;
 }
 static void __exit refs_exit(void)
