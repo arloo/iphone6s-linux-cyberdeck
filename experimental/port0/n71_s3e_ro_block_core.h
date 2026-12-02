@@ -40,7 +40,7 @@ static inline int n71_ro_block_pair_admissible(const struct n71_ro_block_flow *f
     return n71_read_pair_base_valid(base) && f && r && f->active==1U && !f->closed && !f->failed &&
         !f->pending && f->admitted<N71_READ_SERIES_COUNT && f->delivered==f->admitted &&
         r->is_read==1U &&
-#if N71_MULTIBLOCK_PLAN
+#if N71_LARGE_READ_PLAN
         r->bytes==n71_read_payload_bytes(f->admitted) &&
 #else
         r->bytes==4096U &&
@@ -98,7 +98,7 @@ static inline int n71_ro_probe_request_valid(unsigned int active,
 {
     return active==1U && !failed && step<N71_READ_SERIES_COUNT &&
         n71_read_pair_base_valid(base) &&
-#if N71_MULTIBLOCK_PLAN
+#if N71_LARGE_READ_PLAN
         bytes==n71_read_payload_bytes(step) &&
 #else
         bytes==4096ULL &&

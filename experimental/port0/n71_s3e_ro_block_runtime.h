@@ -19,9 +19,14 @@ static struct {
     bool gpt_crc_ok;
 #endif
 } n71_ro_block_memory;
+#if N71_DESCRIPTOR_SCAN_PLAN
+static bool n71_scan_block_copies_received;
+#endif
 static bool n71_ro_block_content_valid(void)
 {
-#if N71_GPT_FULL_PLAN
+#if N71_DESCRIPTOR_SCAN_PLAN
+    return n71_scan_block_copies_received;
+#elif N71_GPT_FULL_PLAN
     return n71_ro_block_memory.gpt_crc_ok;
 #else
     return n71_ro_block_memory.pairs_equal;
@@ -96,7 +101,7 @@ static int n71_ro_block_prepare(void *ctx)
         /* This 16KiB-page kernel requires max_hw_sectors>=PAGE_SECTORS.
          * max_dev_sectors and the independent admission cap are 4KiB. */
         .max_hw_sectors=PAGE_SIZE>>9,
-#if N71_MULTIBLOCK_PLAN
+#if N71_LARGE_READ_PLAN
         .max_dev_sectors=32,
 #else
         .max_dev_sectors=8,
@@ -121,14 +126,14 @@ static int n71_ro_block_prepare(void *ctx)
     count+=6U;
     for (i=0;i<N71_READ_SERIES_COUNT;i++) {
         u64 pa;
-        #if N71_MULTIBLOCK_PLAN
+        #if N71_LARGE_READ_PLAN
         n71_ro_block_memory.target[i]=(void *)__get_free_pages(GFP_KERNEL,1);
 #else
         n71_ro_block_memory.target[i]=(void *)__get_free_page(GFP_KERNEL);
 #endif
         if (!n71_ro_block_memory.target[i]) {rc=-ENOMEM;goto fail;}
         pa=virt_to_phys(n71_ro_block_memory.target[i]);
-        #if N71_MULTIBLOCK_PLAN
+        #if N71_LARGE_READ_PLAN
         rc=n71_multiblock_claim(pa,N71_READ_CPU_BYTES,foreign,count,N71_READ_SERIES_PAGES);
 #else
         rc=n71_read_series_claim(pa,foreign,count,N71_READ_SERIES_PAGES);
@@ -139,7 +144,7 @@ static int n71_ro_block_prepare(void *ctx)
                 virt_to_phys(n71_ro_block_memory.target[j])<pa+N71_READ_CPU_BYTES) {
                 rc=-EBUSY;goto fail;
             }
-        #if N71_MULTIBLOCK_PLAN
+        #if N71_LARGE_READ_PLAN
         memset(n71_ro_block_memory.target[i],0,N71_READ_CPU_BYTES);
 #else
         memset(n71_ro_block_memory.target[i],0,PAGE_SIZE);
@@ -203,6 +208,8 @@ static int n71_ro_block_client(void *unused)
             n71_ro_block_memory.gpt_crc_ok=n71_gpt_full_crc_valid(n71_ro_block_memory.target[0],pages);
             if(!n71_ro_block_memory.gpt_crc_ok){rc=-EUCLEAN;break;}
         }
+#elif N71_DESCRIPTOR_SCAN_PLAN
+        /* Every guarded CPU target is copied; APFS is parsed only in userspace. */
 #elif N71_MULTIBLOCK_PLAN
         if(i>=4U) {
             unsigned int j;
@@ -227,6 +234,8 @@ static int n71_ro_block_client(void *unused)
     if (!rc && i==N71_READ_SERIES_COUNT) {
 #if N71_GPT_FULL_PLAN
         if(!n71_ro_block_content_valid())rc=-EUCLEAN;
+#elif N71_DESCRIPTOR_SCAN_PLAN
+        n71_scan_block_copies_received=true;
 #elif N71_MULTIBLOCK_PLAN
         n71_ro_block_memory.pairs_equal=true;
         for(i=4;i<6;i++) {
@@ -300,7 +309,7 @@ static int n71_ro_block_stable(void *ctx,unsigned int count)
     spin_unlock_irqrestore(&n71_ro_block_memory.lock,irq);
     if (rc) return -EPROTO;
     bio_endio(bio);
-#if N71_MULTIBLOCK_PLAN
+#if N71_LARGE_READ_PLAN
     pr_info("n71-s3e-p0: RO_BLOCK_DELIVERED index=%u bytes=%u CQE_data_guard_validated=YES CPU_snapshot_only=YES payload_and_addresses_redacted=YES\n",step,n71_read_payload_bytes(step));
 #else
     pr_info("n71-s3e-p0: RO_BLOCK_DELIVERED index=%u lba=%u bytes=4096 CQE_data_guard_validated=YES CPU_snapshot_only=YES payload_and_hashes_redacted=YES\n",
@@ -326,7 +335,9 @@ static int n71_ro_block_once(void *ctx)
     spin_lock_irqsave(&n71_ro_block_memory.lock,irq);
     n71_ro_block_memory.flow.active=1;
     spin_unlock_irqrestore(&n71_ro_block_memory.lock,irq);
-#if N71_MULTIBLOCK_PLAN
+#if N71_DESCRIPTOR_SCAN_PLAN
+    pr_info("n71-s3e-p0: RO_BLOCK_DESCRIPTOR_SCAN requests=%u max_payload_bytes=16384 CPU_guarded_targets=YES geometry_redacted=YES\n",N71_READ_SERIES_COUNT);
+#elif N71_MULTIBLOCK_PLAN
     pr_info("n71-s3e-p0: RO_BLOCK_MULTIBLOCK requests=6 single_bytes=4096 bulk_bytes=16384 CPU_guarded_targets=YES address_and_payload_redacted=YES\n");
 #elif N71_GPT_FULL_PLAN
     pr_info("n71-s3e-p0: RO_BLOCK_GPT_FULL lbas=1,2,3,4,5 requests=5 no_pair_comparison=YES\n");
@@ -363,7 +374,9 @@ close:
         n71_ro_block_memory.flow.admitted,n71_ro_block_memory.flow.delivered,
         n71_ro_block_memory.client_completed,client_rc,n71_ro_block_memory.pairs_equal,
         n71_ro_block_memory.rejected);
-#if N71_GPT_FULL_PLAN
+#if N71_DESCRIPTOR_SCAN_PLAN
+    pr_info("n71-s3e-p0: RO_BLOCK_DESCRIPTOR_COPIES received=%u pair_equality_tested=NO APFS_parsed_in_kernel=NO\n",n71_scan_block_copies_received);
+#elif N71_GPT_FULL_PLAN
     pr_info("n71-s3e-p0: RO_BLOCK_GPT_CRC kernel_targets_valid=%u pair_equality_tested=NO\n",n71_ro_block_memory.gpt_crc_ok);
 #endif
     if (ans_ro_probe_once)

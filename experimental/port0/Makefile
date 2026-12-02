@@ -17,3 +17,9 @@ obj-m += n71_s8000_port1_0210_ro.o
 obj-m += n71_s3e_gpt_full_once.o
 obj-m += n71_s3e_cq_wrap_once.o
 obj-m += n71_s3e_multiblock_once.o
+
+# Private geometry is supplied only for an explicitly selected scan build.
+ifneq ($(N71_SCAN_DESCRIPTOR_BLOCKS),)
+obj-m += n71_s3e_descriptor_scan_once.o
+CFLAGS_n71_s3e_descriptor_scan_once.o += -DN71_SCAN_DESCRIPTOR_BLOCKS=$(N71_SCAN_DESCRIPTOR_BLOCKS) -DN71_SCAN_DESCRIPTOR_REL=$(N71_SCAN_DESCRIPTOR_REL)
+endif
