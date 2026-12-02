@@ -17,7 +17,10 @@ def qualify(samples, *, planned_reads, native_rollback_verified=False):
                     minimum_percent=50)
 
 
-def _qualify(samples, *, planned_reads, native_rollback_verified, minimum_percent):
+def _qualify(samples, *, planned_reads, native_rollback_verified, minimum_percent,
+             maximum_temperature=350):
+    if type(maximum_temperature) is not int or maximum_temperature not in (350, 375):
+        raise ValueError('unsupported_temperature_policy')
     if type(minimum_percent) is not int or minimum_percent not in (20, 50):
         raise ValueError('unsupported_reserve_policy')
     if native_rollback_verified is not True:
@@ -48,7 +51,7 @@ def _qualify(samples, *, planned_reads, native_rollback_verified, minimum_percen
             raise ValueError('gauge_disagreement')
         if not 3600000 <= sample['voltage_now'] < 4100000:
             raise ValueError('cell_voltage')
-        if not 100 <= sample['temp'] < 350:
+        if not 100 <= sample['temp'] < maximum_temperature:
             raise ValueError('battery_temperature')
         if abs(sample['current_now']) > 500000:
             raise ValueError('idle_current')

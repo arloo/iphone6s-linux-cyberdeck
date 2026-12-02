@@ -78,7 +78,9 @@
     "external_charging_current_credited": false,
     "temperature_upper_exclusive_tenths_C": 350,
     "image_unchanged": true,
-    "qualification_tests_passed": 14,
-    "reference": "N71_S8000_APFS_OBJECTS_OWNER_RESERVE_2026_12_02.md"
+    "qualification_tests_passed": 18,
+    "reference": "N71_S8000_APFS_OBJECTS_OWNER_RESERVE_2026_12_02.md",
+    "explicit_warm_authorization_required": true,
+    "authorized_warm_temperature_upper_exclusive_tenths_C": 375
   }
 }

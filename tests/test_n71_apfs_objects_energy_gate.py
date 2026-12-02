@@ -40,4 +40,24 @@ class OwnerAuthorizedLowSocTests(unittest.TestCase):
  def test_descriptor_protocol_keeps_50_percent(self):
   spec=importlib.util.spec_from_file_location('descriptor_energy',ROOT/'scripts/n71_descriptor_scan_energy_gate.py');base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
   with self.assertRaises(ValueError):base.qualify(self.low_samples(),planned_reads=11,native_rollback_verified=True)
+class OwnerAuthorizedWarmTrialTests(unittest.TestCase):
+ def test_explicit_warm_trial_uses_existing_375_startup_ceiling(self):
+  for temp in (350,354,374):
+   s=samples()
+   for x in s:x['temp']=temp
+   q=G.qualify(s,planned_reads=11,native_rollback_verified=True,owner_authorized_warm_trial=True)
+   self.assertEqual(q['maximum_temperature_exclusive_tenths_C'],375)
+ def test_375_and_388_are_not_admitted(self):
+  for temp in (375,388,400):
+   s=samples();s[-1]['temp']=temp
+   with self.assertRaises(ValueError):G.qualify(s,planned_reads=11,native_rollback_verified=True,owner_authorized_warm_trial=True)
+ def test_warm_mode_does_not_inherit_low_soc_authorization(self):
+  s=OwnerAuthorizedLowSocTests().low_samples()
+  with self.assertRaises(ValueError):G.qualify(s,planned_reads=11,native_rollback_verified=True,owner_authorized_warm_trial=True)
+ def test_authorization_is_explicit_and_descriptor_default_stays_350(self):
+  for value in (1,'yes',None):
+   with self.assertRaises(ValueError):G.qualify(samples(),planned_reads=11,native_rollback_verified=True,owner_authorized_warm_trial=value)
+  s=samples();s[-1]['temp']=350
+  spec=importlib.util.spec_from_file_location('descriptor_energy',ROOT/'scripts/n71_descriptor_scan_energy_gate.py');base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
+  with self.assertRaises(ValueError):base.qualify(s,planned_reads=11,native_rollback_verified=True)
 if __name__=='__main__':unittest.main()
