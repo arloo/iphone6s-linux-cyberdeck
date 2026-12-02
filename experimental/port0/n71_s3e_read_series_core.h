@@ -27,9 +27,18 @@
 #if (N71_DESCRIPTOR_SCAN_PLAN != 0 && N71_DESCRIPTOR_SCAN_PLAN != 1) || (N71_DESCRIPTOR_SCAN_PLAN && (N71_MULTIBLOCK_PLAN || N71_CQ_WRAP_PLAN || N71_GPT_FULL_PLAN))
 #error Unsupported or mixed descriptor scan plan
 #endif
+#ifndef N71_APFS_OBJECT_PLAN
+#define N71_APFS_OBJECT_PLAN 0
+#endif
+#if (N71_APFS_OBJECT_PLAN != 0 && N71_APFS_OBJECT_PLAN != 1) || (N71_APFS_OBJECT_PLAN && (N71_DESCRIPTOR_SCAN_PLAN || N71_MULTIBLOCK_PLAN || N71_CQ_WRAP_PLAN || N71_GPT_FULL_PLAN))
+#error Unsupported or mixed APFS object plan
+#endif
 #define N71_LARGE_READ_PLAN (N71_MULTIBLOCK_PLAN || N71_DESCRIPTOR_SCAN_PLAN)
 #define N71_QUEUE_WRAP_PLAN (N71_CQ_WRAP_PLAN || N71_DESCRIPTOR_SCAN_PLAN)
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_APFS_OBJECT_PLAN
+#include "../storage/n71-apfs-object-io-plan-core.h"
+#define N71_READ_SERIES_COUNT N71_OBJECT_COUNT
+#elif N71_DESCRIPTOR_SCAN_PLAN
 #include "../storage/n71-descriptor-scan-plan-core.h"
 #if !defined(N71_SCAN_DESCRIPTOR_BLOCKS) || !defined(N71_SCAN_DESCRIPTOR_REL)
 #error Descriptor scan requires owner-private compile-time geometry
@@ -109,7 +118,9 @@ static inline int n71_multiblock_mode_valid(unsigned int enabled,unsigned int bl
  * Legacy wrappers still bind base0; runtime separately gates new selection. */
 static inline int n71_read_pair_base_valid(unsigned int base)
 {
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_APFS_OBJECT_PLAN
+    return n71_object_io_plan_valid(base);
+#elif N71_DESCRIPTOR_SCAN_PLAN
     return n71_scan_plan_valid(base,N71_SCAN_NSZE-1ULL,N71_SCAN_DESCRIPTOR_REL,N71_SCAN_DESCRIPTOR_BLOCKS);
 #else
     return N71_MULTIBLOCK_PLAN ? base<=N71_RO_PHYSICAL_NSZE-4U : N71_GPT_FULL_PLAN ? base==1U : base<=N71_RO_PHYSICAL_NSZE-2U;
@@ -117,7 +128,9 @@ static inline int n71_read_pair_base_valid(unsigned int base)
 }
 static inline unsigned int n71_read_pair_lba(unsigned int base,unsigned int step)
 {
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_APFS_OBJECT_PLAN
+    return (unsigned)n71_object_io_lba(base,step);
+#elif N71_DESCRIPTOR_SCAN_PLAN
     return (unsigned)n71_scan_request_lba(base,N71_SCAN_DESCRIPTOR_REL,N71_SCAN_DESCRIPTOR_BLOCKS,step);
 #else
     return N71_MULTIBLOCK_PLAN ? base+(step<4U ? step : 0U) : N71_GPT_FULL_PLAN ? base+step : base+(step&1U);
@@ -125,7 +138,9 @@ static inline unsigned int n71_read_pair_lba(unsigned int base,unsigned int step
 }
 static inline unsigned int n71_read_series_lba(unsigned int step)
 {
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_APFS_OBJECT_PLAN
+    return (unsigned)n71_object_io_lba(N71_OBJECT_FIRST,step);
+#elif N71_DESCRIPTOR_SCAN_PLAN
     return (unsigned)n71_scan_request_lba(0,N71_SCAN_DESCRIPTOR_REL,N71_SCAN_DESCRIPTOR_BLOCKS,step);
 #else
     return N71_MULTIBLOCK_PLAN ? (step<4U ? step : 0U) : N71_GPT_FULL_PLAN ? 1U+step : step & 1U;

@@ -27,7 +27,7 @@ static struct {
     unsigned int sq_wraps,cq_wraps,reused_slot_checks;
 #endif
 } n71_read_series_memory;
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_DESCRIPTOR_SCAN_PLAN || N71_APFS_OBJECT_PLAN
 static bool n71_descriptor_scan_coverage_complete;
 #endif
 #if !N71_LARGE_READ_PLAN
@@ -103,6 +103,8 @@ static int n71_read_series_prepare(void *ctx)
 #elif N71_MULTIBLOCK_PLAN
     BUILD_BUG_ON(N71_READ_SERIES_COUNT!=6U || PAGE_SIZE!=16384U);
     BUILD_BUG_ON(N71_READ_MAX_BYTES!=PAGE_SIZE || N71_READ_CPU_BYTES!=2U*PAGE_SIZE);
+#elif N71_APFS_OBJECT_PLAN
+    BUILD_BUG_ON(N71_READ_SERIES_COUNT<5U || N71_READ_SERIES_COUNT>=N71_RO_Q_ENTRIES);
 #elif N71_CQ_WRAP_PLAN
     BUILD_BUG_ON(N71_READ_SERIES_COUNT!=17U || N71_RO_Q_ENTRIES!=16U);
     BUILD_BUG_ON(N71_READ_SERIES_COUNT>=N71_RO_TCB_COUNT);
@@ -243,7 +245,9 @@ static int n71_read_series_prepare(void *ctx)
     rc=n71_lba0_invalidate_pre_bme(ctx); /* same owned pre-BME flush contract */
     if (rc) goto out;
     n71_read_series_memory.prepared=true;
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_APFS_OBJECT_PLAN
+    pr_info("n71-s3e-p0: APFS_OBJECTS_PREPARED requests=%u payload_bytes=4096 guarded_backing_bytes=16384 fresh_tags_only=YES references_redacted=YES\n",N71_READ_SERIES_COUNT);
+#elif N71_DESCRIPTOR_SCAN_PLAN
     pr_info("n71-s3e-p0: DESCRIPTOR_SCAN_PREPARED requests=%u max_payload_bytes=16384 guarded_backing_bytes=32768 fresh_tags_only=YES geometry_redacted=YES\n",N71_READ_SERIES_COUNT);
 #elif N71_MULTIBLOCK_PLAN
     pr_info("n71-s3e-p0: MULTIBLOCK_PREPARED count=6 singles=4 bulk=2 bulk_bytes=16384 data_backing_bytes=32768 single_guard_bytes=28672 bulk_guard_bytes=16384 TCB_SGL_entries=1,1,1,1,4,4 unique_tags=6 DMA_data_reuse=NO cc_off=1 bme_off=1 tag0_unchanged=YES addresses_redacted=YES\n");
@@ -488,7 +492,7 @@ static int n71_read_series_stable(void *ctx,unsigned int count)
 static int n71_read_series_compare(void *ctx)
 {
     (void)ctx;
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_DESCRIPTOR_SCAN_PLAN || N71_APFS_OBJECT_PLAN
     n71_descriptor_scan_coverage_complete=false;
 #endif
     if (n71_read_series_memory.completed!=N71_READ_SERIES_COUNT) return -EPERM;
@@ -500,7 +504,7 @@ static int n71_read_series_compare(void *ctx)
             n71_read_series_memory.page[N71_READ_SERIES_DMA_PAGES],pages);
         return n71_read_series_memory.gpt_crc_ok ? 0 : -EUCLEAN;
     }
-#elif N71_DESCRIPTOR_SCAN_PLAN
+#elif N71_DESCRIPTOR_SCAN_PLAN || N71_APFS_OBJECT_PLAN
     {
         unsigned int i;
         for(i=0;i<N71_READ_SERIES_COUNT;i++)
@@ -547,7 +551,7 @@ static int n71_read_series_completed_safely(void)
     return n71_read_series_memory.series_ok &&
         n71_read_series_memory.completed==N71_READ_SERIES_COUNT &&
         !n71_read_series_memory.stability_failed &&
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_DESCRIPTOR_SCAN_PLAN || N71_APFS_OBJECT_PLAN
         n71_descriptor_scan_coverage_complete;
 #elif N71_GPT_FULL_PLAN
         n71_read_series_memory.gpt_crc_ok;
@@ -592,7 +596,9 @@ static int n71_read_series_once(void *ctx)
         rc,n71_read_series_memory.issued,r.accepted,r.snapshotted,r.stability_checks,
         n71_read_series_memory.lba0_equal,n71_read_series_memory.lba1_equal,
         !n71_read_series_memory.stability_failed,N71_READ_SERIES_COUNT,n71_series_flags());
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_APFS_OBJECT_PLAN
+    pr_info("n71-s3e-p0: APFS_OBJECTS_ONCE rc=%d issued=%u accepted=%u snapshots=%u stability_checks=%u complete_plan_copies=%u data_buffer_reuse=NO writes=NO DMA_release=NO\n",rc,n71_read_series_memory.issued,r.accepted,r.snapshotted,r.stability_checks,n71_descriptor_scan_coverage_complete);
+#elif N71_DESCRIPTOR_SCAN_PLAN
     pr_info("n71-s3e-p0: DESCRIPTOR_SCAN_ONCE rc=%d issued=%u accepted=%u snapshots=%u stability_checks=%u request_coverage_complete=%u sq_wraps=%u cq_wraps=%u prior_slot_images_validated=%u data_buffer_reuse=NO pair_comparison_requested=NO writes=NO DMA_release=NO\n",
         rc,n71_read_series_memory.issued,r.accepted,r.snapshotted,r.stability_checks,
         n71_descriptor_scan_coverage_complete,n71_read_series_memory.sq_wraps,

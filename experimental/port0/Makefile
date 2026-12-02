@@ -23,3 +23,9 @@ ifneq ($(N71_SCAN_DESCRIPTOR_BLOCKS),)
 obj-m += n71_s3e_descriptor_scan_once.o
 CFLAGS_n71_s3e_descriptor_scan_once.o += -DN71_SCAN_DESCRIPTOR_BLOCKS=$(N71_SCAN_DESCRIPTOR_BLOCKS) -DN71_SCAN_DESCRIPTOR_REL=$(N71_SCAN_DESCRIPTOR_REL)
 endif
+
+# Object references are parsed privately from an accepted retained checkpoint.
+ifneq ($(N71_OBJECT_PLAN_HEADER),)
+obj-m += n71_s3e_apfs_objects_once.o
+CFLAGS_n71_s3e_apfs_objects_once.o += -include $(N71_OBJECT_PLAN_HEADER)
+endif

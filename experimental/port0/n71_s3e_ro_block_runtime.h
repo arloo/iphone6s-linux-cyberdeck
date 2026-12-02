@@ -19,12 +19,12 @@ static struct {
     bool gpt_crc_ok;
 #endif
 } n71_ro_block_memory;
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_DESCRIPTOR_SCAN_PLAN || N71_APFS_OBJECT_PLAN
 static bool n71_scan_block_copies_received;
 #endif
 static bool n71_ro_block_content_valid(void)
 {
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_DESCRIPTOR_SCAN_PLAN || N71_APFS_OBJECT_PLAN
     return n71_scan_block_copies_received;
 #elif N71_GPT_FULL_PLAN
     return n71_ro_block_memory.gpt_crc_ok;
@@ -208,7 +208,7 @@ static int n71_ro_block_client(void *unused)
             n71_ro_block_memory.gpt_crc_ok=n71_gpt_full_crc_valid(n71_ro_block_memory.target[0],pages);
             if(!n71_ro_block_memory.gpt_crc_ok){rc=-EUCLEAN;break;}
         }
-#elif N71_DESCRIPTOR_SCAN_PLAN
+#elif N71_DESCRIPTOR_SCAN_PLAN || N71_APFS_OBJECT_PLAN
         /* Every guarded CPU target is copied; APFS is parsed only in userspace. */
 #elif N71_MULTIBLOCK_PLAN
         if(i>=4U) {
@@ -234,7 +234,7 @@ static int n71_ro_block_client(void *unused)
     if (!rc && i==N71_READ_SERIES_COUNT) {
 #if N71_GPT_FULL_PLAN
         if(!n71_ro_block_content_valid())rc=-EUCLEAN;
-#elif N71_DESCRIPTOR_SCAN_PLAN
+#elif N71_DESCRIPTOR_SCAN_PLAN || N71_APFS_OBJECT_PLAN
         n71_scan_block_copies_received=true;
 #elif N71_MULTIBLOCK_PLAN
         n71_ro_block_memory.pairs_equal=true;
@@ -335,7 +335,9 @@ static int n71_ro_block_once(void *ctx)
     spin_lock_irqsave(&n71_ro_block_memory.lock,irq);
     n71_ro_block_memory.flow.active=1;
     spin_unlock_irqrestore(&n71_ro_block_memory.lock,irq);
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_APFS_OBJECT_PLAN
+    pr_info("n71-s3e-p0: RO_BLOCK_APFS_OBJECTS requests=%u payload_bytes=4096 APFS_parsed_in_kernel=NO references_redacted=YES\n",N71_READ_SERIES_COUNT);
+#elif N71_DESCRIPTOR_SCAN_PLAN
     pr_info("n71-s3e-p0: RO_BLOCK_DESCRIPTOR_SCAN requests=%u max_payload_bytes=16384 CPU_guarded_targets=YES geometry_redacted=YES\n",N71_READ_SERIES_COUNT);
 #elif N71_MULTIBLOCK_PLAN
     pr_info("n71-s3e-p0: RO_BLOCK_MULTIBLOCK requests=6 single_bytes=4096 bulk_bytes=16384 CPU_guarded_targets=YES address_and_payload_redacted=YES\n");
@@ -374,7 +376,9 @@ close:
         n71_ro_block_memory.flow.admitted,n71_ro_block_memory.flow.delivered,
         n71_ro_block_memory.client_completed,client_rc,n71_ro_block_memory.pairs_equal,
         n71_ro_block_memory.rejected);
-#if N71_DESCRIPTOR_SCAN_PLAN
+#if N71_APFS_OBJECT_PLAN
+    pr_info("n71-s3e-p0: RO_BLOCK_OBJECT_COPIES received=%u pair_equality_tested=NO APFS_parsed_in_kernel=NO\n",n71_scan_block_copies_received);
+#elif N71_DESCRIPTOR_SCAN_PLAN
     pr_info("n71-s3e-p0: RO_BLOCK_DESCRIPTOR_COPIES received=%u pair_equality_tested=NO APFS_parsed_in_kernel=NO\n",n71_scan_block_copies_received);
 #elif N71_GPT_FULL_PLAN
     pr_info("n71-s3e-p0: RO_BLOCK_GPT_CRC kernel_targets_valid=%u pair_equality_tested=NO\n",n71_ro_block_memory.gpt_crc_ok);

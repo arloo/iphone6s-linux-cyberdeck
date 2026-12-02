@@ -18,7 +18,7 @@ Physical target: **iPhone 6s N71, Samsung A9 / S8000**. Kernel: `7.3.0-rc1-n71-b
 | Bluetooth HID | No keyboard/mouse available | NOT TESTED; deferred until a peripheral is available |
 | Bluetooth audio | No playback/profile test | NOT TESTED |
 | Battery | Gauge telemetry; external 5 V source has physically passed bounded 500 mA input-only charging/rollback; positive net current measured | Bounded charging PASS; full charger driver/durability and abrupt SOC transition remain open; reserve needs voltage/current/RC-FCC checks |
-| Internal storage | 71 exact Reads cover the descriptor area with same-epoch block-zero/UUID binding, 140 complete groups/newest descriptor selection, four SQ/CQ wraps and guarded 4/16 KiB copies | Descriptor selection PASS; referenced objects/object map/volume trees/general service/mount/persistence pending; interfaces removed, original owner ref1/all backing held |
+| Internal storage | 71 exact Reads cover the descriptor area with same-epoch block-zero/UUID binding, 140 complete groups/newest descriptor selection, four SQ/CQ wraps and guarded 4/16 KiB copies | Descriptor selection PASS; referenced objects/object map/volume trees/general service/mount/persistence pending; interfaces removed, original owner held (ref3 after CPU-only reference extraction); all backing held |
 | Baseband | No qualification | Telephony unqualified |
 | Suspend/resume | No qualification | NOT TESTED |
 | New-boot connectivity | Owner-attended RAM boots reached configured USB/authenticated SSH with exact kernel/module/runtime hashes, 24 November | PASS for attended USB/SSH; automatic recovery and new-boot radio endurance remain open |
@@ -28,7 +28,7 @@ Bluetooth security level 2 requires encryption; it does not prove MITM-authentic
 
 Evidence: [Wi-Fi](N71_NATIVE_WIFI_PHYSICAL_PASS_2026_11_16.json), [Bluetooth](N71_BLUETOOTH_PHYSICAL_PASS_2026_11_16.json), [Bluetooth runtime](N71_BLUETOOTH_RUNTIME_2026_11_16.md), [touch](N71_Z2_AUTOINIT_PHYSICAL_MULTITOUCH_PASS_2026_11_11.md), [engineering assessment](PROJECT_STATE_2026_11_16.md). The [older hardware snapshot](history/HARDWARE_STATUS_BEFORE_2026_11_16_REFRESH.md) is historical only.
 
-Physical storage progress: [complete descriptor scanning and newest descriptor-complete selection](N71_S8000_DESCRIPTOR_SCAN_SUCCESS_2026_12_02.md) pass on 2 December. The prior 17-Read queue-wrap and six-Read 16 KiB acceptances remain valid. Referenced object validation is the next new read-only step; no mount, general service or persistence is claimed. Original DMA/backing stays retained.
+Physical storage progress: [complete descriptor scanning and newest descriptor-complete selection](N71_S8000_DESCRIPTOR_SCAN_SUCCESS_2026_12_02.md) pass on 2 December. The prior 17-Read queue-wrap and six-Read 16 KiB acceptances remain valid. Referenced object validation is the next new read-only step; no mount, general service or persistence is claimed. Original DMA/backing stays retained. The [object-reading candidate](N71_S8000_APFS_OBJECTS_TRIAL_2026_12_02.md) is prepared; object data has not yet been read.
 
 ## Current-session UI and recovery follow-up
 

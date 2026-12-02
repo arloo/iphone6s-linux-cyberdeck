@@ -1,0 +1,31 @@
+# Selected-checkpoint APFS object validation — prepared 2 December 2026
+
+The [complete descriptor scan](N71_S8000_DESCRIPTOR_SCAN_SUCCESS_2026_12_02.md) is already accepted: 71 Reads and newest descriptor-complete selection. This next candidate does not repeat that scan. It validates the seven previously selected ephemeral objects and the container's physical object-map object in one separately armed, bounded new RAM epoch. No new object Read, mount or persistence is claimed at preparation.
+
+## References recovered without another NAND Read
+
+The corrected [CPU-only retained-target observer](N71_S8000_RETAINED_OBJECT_REFS_TRIAL_2026_12_02.md), source09f19427c0974fe9ce5548324beed4089d6ec6b1, recovered seven typed mappings in408bytes of owner-private parsed metadata. Two stable CPU copies/guards/state checks passed. The mappings are all4096bytes: one spaceman, two free-queue roots, one reaper, one reap list and two free-queue nodes. No raw payload/checksum/hash was exported and the original NAND Read count stays71. The first overstrict compound-page check failed without metadata/NAND activity; its extra reference was retained. The corrected success leaves the original owner ref3/Live and every backing allocation held. Charging was unchanged.
+
+## One new fixed eleven-Read plan
+
+One4KiB anchor, the previously selected map/NXSB pair, seven4KiB ephemeral objects and one4KiB physical OMAP object form exactly11Reads/45,056bytes. Private source-attested compile-time geometry binds the exact base/partition/relative references. All targets must be distinct and inside bounds; the generic candidate limit is15commands, with no queue wrap, tag reuse, data reuse or arbitrary request interface. The first three Reads recheck the same container UUID, complete pair, exact selected transaction and typed mappings before any referenced object Read. This binds the previously selected checkpoint, without claiming a fresh global newest-selection scan after any intervening iOS activity.
+
+The existing trusted-bio/private-character transport, independent16KiB allocations and12KiB guards, exact CQEs, CPU snapshots/copies, normal SQ/CQ deletion/shutdown/disable/BME-off and retained-RAM observations are preserved. The new selector is default-off and checked before PMGR/hardware access. The old modes and owner field layouts are preserved. Failed/short/reordered/oversize requests have no retry; general block opens, mmap, Write/flush/discard remain denied. Every original owner/allocation stays held after any result.
+
+## CPU validation and scope
+
+For each object the helper checks the full object Fletcher checksum, exact mapped object/type/subtype identity and a nonzero last-modified transaction no newer than the selected checkpoint. Older last-modified transactions are valid. Supported local checks cover spaceman geometry/device counts/address-table bounds and mapped free-queue roots; reaper flags/state-buffer/list references; reap-list count/index/entry bounds; free-queue B-tree root/level/flags, TOC/key/value bounds, overlap/order and root-footer geometry. Cross-object checks bind free-queue child identities/levels and a bounded reaper-list chain. Physical OMAP identity/header/checksum, transition flags and bounded physical tree references are checked. These are structural checks on these objects, not a complete allocation audit, arbitrary descendant-tree walk, decryption or filesystem mount. Unsupported shapes refuse.
+
+The implementation follows Apple's [APFS reference](https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf), Objects, Space Manager, Reaper, Object Maps and B-Trees. Only parsed OMAP-tree/volume references may be saved to a root-only0600RAM file for the next stage; all sector buffers are wiped, no object/transaction IDs, UUIDs, coordinates or raw hashes are logged or published.
+
+## Power, boot and physical admission
+
+Charging remains the accepted guarded300mA finite profile while the Dell builds/tests. The separate `apfs-selected-objects-11-energy3x` admission uses the accepted energy validator with exact11Reads:120seconds setup/stop plus8seconds per Read, rounded up to240seconds at an assumed1A (66,667uAh), requiring three model windows/200,001uAh and both reported/RC-FCC reserve at least50%. All existing schema/gauge agreement/stability/electrical/health/USB/timing/temperature checks and separately verified native-only original-input rollback remain. This is a planning model, not measured peak current/endurance, and adds no charger rearm/NAND authority by itself.
+
+A fresh owner-attended RAM boot, direct USB/fresh pinned key-only SSH, exact board/kernel/component/runtime/source hashes and unused host/guest attempt budget are mandatory. Use the established manual Pongo-then-RAM procedure; no new prepare/reset/charge-proof workflow. The consumed71-Read boot is never reused for NAND. Charging can resume only as separately authorized, preserving its original finite deadline/native guards. Objects/map-root/volume references and the new image remain private; the candidate is inert at boot.
+
+## Final candidate validation
+
+All 2,118 host tests pass, including the actual wire encoder/completion/admission/staging/snapshot paths and the real helper with mocked syscalls for every failed/short Read, invalid binding/object, unsafe metadata and failed next-reference write. All prior accepted modes remain in the full suite. HBPP/project checks and warning-free exact-kernel module/static AArch64 helper builds pass. Compiled ELF references exactly match the private parsed metadata/frozen plan; the private geometry is not published.
+
+Image: 28,362,388bytes; SHA256 `8570188a09f15e6ac86a6f47588efb51e11f573916ac877f3ee21f6625fce238`. Only the storage module, inert helper and runtime manifest change from the accepted descriptor image, plus one root-owned0600 parsed plan file. All13 runtime hashes and exact gzip/CPIO roundtrip pass; kernel/DTBs, firmware, native charger, startup/profile and private provisioning are byte-identical. Boot does not load storage or start the probe. [Sanitized candidate](N71_S8000_APFS_OBJECTS_CANDIDATE_2026_12_02.json). Physical object validation remains pending the new attended boot.

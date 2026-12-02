@@ -17,6 +17,10 @@
 
 Charging has been restored to the accepted guarded 300 mA profile within its original finite two-hour deadline, independently of storage. The new exact-plan admission is predeclared/tested, not a retroactive acceptance of the earlier 1-Ah refusal. No 100% requirement or new charging pilot is introduced. This scan epoch is consumed: no additional NAND command, forced unload, reset or backing release.
 
+## Next object trial prepared — 2 December 2026
+
+The CPU-only observer recovered all seven typed object references from the already retained map/NXSB copies without another NAND Read. Original Read count stays71; original ownership is now ref3/Live because failed/corrected observers both retain their ordinary references. This is a new CPU observation, not a repeat descriptor scan or object-data acceptance. The [eleven-Read object image](N71_S8000_APFS_OBJECTS_TRIAL_2026_12_02.md) is built and passes2,118host tests; [candidate](N71_S8000_APFS_OBJECTS_CANDIDATE_2026_12_02.json). It verifies the saved checkpoint binding, reads all seven mapped objects and the physical OMAP object. Physical object validation requires a fresh attended RAM boot; the current consumed owner is not reused or released.
+
 ## Historical checkpoint log
 
 The dated sections below preserve what was known at their own checkpoint. Statements such as “next ring test,” “scan pending” or “no candidate ready” in these historical sections are superseded by the current state above. Consult the current table before scheduling hardware; do not repeat a completed gate because an older section still describes it as pending.

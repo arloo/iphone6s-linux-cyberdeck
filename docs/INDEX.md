@@ -5,6 +5,10 @@ Reviewed 2026-11-17. Current guides lead; dated experiment reports preserve the 
 
 ## Current guides
 
+- [Prepared eleven-Read validation of selected APFS objects — 2026-12-02](N71_S8000_APFS_OBJECTS_TRIAL_2026_12_02.md)
+- [Sanitized object candidate](N71_S8000_APFS_OBJECTS_CANDIDATE_2026_12_02.json)
+- [CPU-only extraction of retained object references](N71_S8000_RETAINED_OBJECT_REFS_TRIAL_2026_12_02.md)
+
 - [Complete APFS descriptor scan and newest descriptor-complete selection — 2026-12-02](N71_S8000_DESCRIPTOR_SCAN_SUCCESS_2026_12_02.md)
 - [Sanitized 71-Read physical acceptance](N71_S8000_DESCRIPTOR_SCAN_ACCEPTANCE_2026_12_02.json)
 - [Predeclared exact-plan energy admission](N71_S8000_DESCRIPTOR_SCAN_ENERGY_PROTOCOL_2026_12_02.md)
