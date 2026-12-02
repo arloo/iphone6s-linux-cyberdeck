@@ -95,5 +95,22 @@
   "independent_native_charge_resume_input_uA": 300000,
   "native_resume_remaining_original_lease_seconds": 6978,
   "native_deadline_extended": false,
-  "next_action": "CPU_only_diagnosis_of_already_retained_first_root_no_new_NAND"
+  "next_action": "CPU_only_diagnosis_of_already_retained_first_root_no_new_NAND",
+  "CPU_root_revalidation_after_parser_fix": {
+    "source_commit": "99556b5e146b0f8e024658100fd2b753d851b742",
+    "CPU_only": true,
+    "NAND_Read_count_unchanged": 5,
+    "additional_NAND_commands": 0,
+    "same_original_targets_two_copies_unchanged": true,
+    "root_checksum_identity_transaction_valid": true,
+    "root_local_bounds_and_footer_valid": true,
+    "root_tree_allows_ghosts": true,
+    "root_key_count": 40,
+    "root_ghost_records": 31,
+    "all_root_records_bounded_ordered_disjoint": true,
+    "root_validator_rc_after_fix": 0,
+    "original_owner_refcount_after": 3,
+    "all_original_backing_retained": true,
+    "raw_keys_values_IDs_or_hashes_exported": false
+  }
 }

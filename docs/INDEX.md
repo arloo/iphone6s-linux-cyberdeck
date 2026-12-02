@@ -5,10 +5,13 @@ Reviewed 2026-11-17. Current guides lead; dated experiment reports preserve the 
 
 ## Current guides
 
+- [Prepared ghost-corrected object reader; actual retained-root proof — 2026-12-02](N71_S8000_APFS_OBJECTS_GHOST_REVISION_2026_12_02.md)
+- [Sanitized v2 object candidate](N71_S8000_APFS_OBJECTS_V2_CANDIDATE_2026_12_02.json)
+
 - [Object trial: spaceman passed, first root refused; CPU-only diagnosis next — 2026-12-02](N71_S8000_APFS_OBJECTS_PHYSICAL_2026_12_02.md)
 - [Sanitized five-Read object trial result](N71_S8000_APFS_OBJECTS_PHYSICAL_2026_12_02.json)
 
-- [Prepared eleven-Read validation of selected APFS objects — 2026-12-02](N71_S8000_APFS_OBJECTS_TRIAL_2026_12_02.md)
+- [Historical first eleven-Read object candidate — 2026-12-02](N71_S8000_APFS_OBJECTS_TRIAL_2026_12_02.md)
 - [Sanitized object candidate](N71_S8000_APFS_OBJECTS_CANDIDATE_2026_12_02.json)
 - [CPU-only extraction of retained object references](N71_S8000_RETAINED_OBJECT_REFS_TRIAL_2026_12_02.md)
 

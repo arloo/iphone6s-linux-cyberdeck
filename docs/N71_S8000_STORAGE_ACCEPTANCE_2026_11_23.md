@@ -1,6 +1,13 @@
 # N71/S8000 internal NAND — authoritative Git acceptance checkpoint (2026-11-23)
 
-## Current authoritative state — 2 December 2026
+## Current object-stage state and next exact image — 2 December 2026
+
+Five exact guarded Reads bind the previously selected checkpoint and validate spaceman. The first free-queue root has now also passed the corrected validator using the same retained CPU bytes:40records,31documented implicit ghost values, all header/checksum/identity/bounds/order checks valid. NAND Read count stays5. Other five mapped objects and physical OMAP remain unread. The [measured object result](N71_S8000_APFS_OBJECTS_PHYSICAL_2026_12_02.md) preserves the initial helper refusal and later CPU-only acceptance separately.
+
+The current interrupted object epoch has controllerCSTS7, both masters off, interfaces removed and every backing/owner retained. Original module is nowref3/Live after two ordinary permanently retained CPU-observer references. Never reset/reload/force-unload/retry NAND in this boot. The [ghost-corrected helper revision](N71_S8000_APFS_OBJECTS_GHOST_REVISION_2026_12_02.md) is ready for a fresh attended RAM boot; [v2 candidate](N71_S8000_APFS_OBJECTS_V2_CANDIDATE_2026_12_02.json). It keeps the same storage binary/private11-Read plan and completes the fixed data transport before CPU object interpretation, preserving early checkpoint-binding and I/O-error refusals. Use this new image, not the superseded first reader. Complete physical object validation/mounting/persistence are not claimed.
+
+
+## Accepted descriptor-scan baseline — 2 December 2026
 
 **Complete descriptor scanning and newest descriptor-complete selection now pass.** One fresh once-only plan completed 71 physical Reads (one 4 KiB anchor, seventy 16 KiB descriptor Reads), all exact CQEs/guards/bios/user copies, four SQ/CQ wraps, 55 prior-slot-image checks, 71 snapshots and 72 stability checks. The CPU parser validates the same-epoch block-zero/UUID binding, all descriptor coverage and 140 complete groups, selecting the newest with seven mappings/seven volume slots. Normal delete/shutdown/disable/BME-off and five unchanged retained-RAM observations pass; interfaces are absent, original owner is ref1/Live and all backing is held. [Current physical report](N71_S8000_DESCRIPTOR_SCAN_SUCCESS_2026_12_02.md); [measured acceptance](N71_S8000_DESCRIPTOR_SCAN_ACCEPTANCE_2026_12_02.json).
 
@@ -17,11 +24,11 @@
 
 Charging has been restored to the accepted guarded 300 mA profile within its original finite two-hour deadline, independently of storage. The new exact-plan admission is predeclared/tested, not a retroactive acceptance of the earlier 1-Ah refusal. No 100% requirement or new charging pilot is introduced. This scan epoch is consumed: no additional NAND command, forced unload, reset or backing release.
 
-## Latest object-stage result — 2 December 2026
+## First object trial and initial parser refusal — 2 December 2026
 
 The [new object trial](N71_S8000_APFS_OBJECTS_PHYSICAL_2026_12_02.md) completed five exact guarded Reads. Checkpoint binding and spaceman checksum/identity/local bounds pass; the first free-queue root was read but refused by the CPU validator. Five other mapped objects and OMAP remain unread. The partial request budget timed out; shutdown/disable reachedCSTS7, so this is not clean controller closure. Both masters areoff, interfaces removed and all original backing/ownership remain held. Diagnose the existing CPU copy without another NAND command. Prior descriptor scan/transport acceptance remains unchanged.
 
-## Next object trial prepared — 2 December 2026
+## Historical first object candidate — 2 December 2026
 
 The CPU-only observer recovered all seven typed object references from the already retained map/NXSB copies without another NAND Read. Original Read count stays71; original ownership is now ref3/Live because failed/corrected observers both retain their ordinary references. This is a new CPU observation, not a repeat descriptor scan or object-data acceptance. The [eleven-Read object image](N71_S8000_APFS_OBJECTS_TRIAL_2026_12_02.md) is built and passes2,118host tests; [candidate](N71_S8000_APFS_OBJECTS_CANDIDATE_2026_12_02.json). It verifies the saved checkpoint binding, reads all seven mapped objects and the physical OMAP object. Physical object validation requires a fresh attended RAM boot; the current consumed owner is not reused or released.
 
