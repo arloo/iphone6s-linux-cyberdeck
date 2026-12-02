@@ -5,6 +5,9 @@ Reviewed 2026-11-17. Current guides lead; dated experiment reports preserve the 
 
 ## Current guides
 
+- [Prepared nine-Read current valid pair; zero new NAND for reference extraction](N71_S8000_CURRENT_PAIR_OBJECTS_2026_12_02.md)
+- [Exact nine-Read candidate](N71_S8000_CURRENT_PAIR_OBJECTS_CANDIDATE_2026_12_02.json)
+
 - [Latest v2 physical trial: stale checkpoint binding refused; CPU-only diagnosis](N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.md)
 - [Sanitized three-Read v2 result](N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.json)
 - [Explicit reserve and warm-trial host policies](N71_S8000_APFS_OBJECTS_OWNER_RESERVE_2026_12_02.md)

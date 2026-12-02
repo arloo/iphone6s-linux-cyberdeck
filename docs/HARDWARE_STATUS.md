@@ -1,5 +1,7 @@
 # Hardware status — 2026-11-16 baseline, storage/power updated 2026-12-02
 
+Next prepared storage image: [nine-Read current valid pair](N71_S8000_CURRENT_PAIR_OBJECTS_2026_12_02.md), with five references extracted CPU-only from the retained3Reads. Original owner nowref5/Live; no additional NAND/reset/release. Block zero is an older fallback; the selected pair is not globally newest-qualified. Fresh attended RAM boot and physical object validation pending.
+
 Latest storage execution: [v2 binding refusal and CPU-only cause](N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.md). Three exact guarded Reads, then safe refusal of stale saved references after iOS; no object Reads on this boot. Checksum/anchor/pair parsers pass. Current ownerref2, CSTS7/masters-off/interfaces-gone/all backing retained; no storage retry/reset/release. Refresh checkpoint references next. Earlier object and descriptor reports below preserve their own consumed epochs.
 
 Physical target: **iPhone 6s N71, Samsung A9 / S8000**. Kernel: `7.3.0-rc1-n71-batt2-g68aadac820d0-dirty`. All observations concern RAM Linux; no persistent OS installation or NAND write is claimed.

@@ -1,6 +1,11 @@
 # N71/S8000 internal NAND — authoritative Git acceptance checkpoint (2026-11-23)
 
-## Current v2 result: refresh checkpoint references before object validation
+## Next prepared image: current valid pair, nine Reads
+
+[Five current mapped references have been extracted from the same three retained CPU copies](N71_S8000_CURRENT_PAIR_OBJECTS_2026_12_02.md), with zero new NAND commands. The valid block-zero anchor is older and has no live descriptor/data window; it is not a newest-checkpoint locator. The selected complete pair is UUID/geometry-bound, but not claimed globally newest. Original owner is nowref5/Live after bounded CPU observers; all prior retention/no-retry restrictions remain. The next fixed plan has9Reads (anchor+map+NXSB+5objects+OMAP), same corrected helper/native profile,18focused tests and exact geometry/hash checks. [Exact prepared candidate](N71_S8000_CURRENT_PAIR_OBJECTS_CANDIDATE_2026_12_02.json). Fresh attended RAM boot required, preferably direct DFU without intervening iOS. Complete object validation still awaits physical execution.
+
+
+## Consumed v2 result: saved checkpoint binding refusal
 
 The [actual v2 trial](N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.md) completed three exact guarded Reads, then refused the saved-plan binding before any object/OMAP Read. A CPU-only observer of those same copies confirms valid checksums, valid anchor/pair/reencoded metadata, but changed transaction/OMAP/mapping count after the intervening iOS boot. No parser bug is demonstrated. NAND count remains3; no object validation success or mount is claimed. CSTS7/masters-off/interfaces-removed/all backing held; original owner is ref2/Live after the observer. No same-epoch NAND retry/reset/release. Native-only guarded300mA input resumed within the original deadline. Next: refresh current checkpoint references and use them without an intervening iOS session. Accepted capacity/GPT/ring/multiblock/full-descriptor capability evidence remains closed.
 
