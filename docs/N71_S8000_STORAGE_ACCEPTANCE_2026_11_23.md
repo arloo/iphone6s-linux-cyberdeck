@@ -1,6 +1,27 @@
 # N71/S8000 internal NAND — authoritative Git acceptance checkpoint (2026-11-23)
 
-## Latest physical checkpoint: verified16KiB multiblock Reads — 2026-11-30
+## Current authoritative state — 2 December 2026
+
+**Complete descriptor scanning and newest descriptor-complete selection now pass.** One fresh once-only plan completed 71 physical Reads (one 4 KiB anchor, seventy 16 KiB descriptor Reads), all exact CQEs/guards/bios/user copies, four SQ/CQ wraps, 55 prior-slot-image checks, 71 snapshots and 72 stability checks. The CPU parser validates the same-epoch block-zero/UUID binding, all descriptor coverage and 140 complete groups, selecting the newest with seven mappings/seven volume slots. Normal delete/shutdown/disable/BME-off and five unchanged retained-RAM observations pass; interfaces are absent, original owner is ref1/Live and all backing is held. [Current physical report](N71_S8000_DESCRIPTOR_SCAN_SUCCESS_2026_12_02.md); [measured acceptance](N71_S8000_DESCRIPTOR_SCAN_ACCEPTANCE_2026_12_02.json).
+
+| Reuse accepted evidence; do not repeat as discovery | Status / next action |
+|---|---|
+| 64 GB namespace and primary GPT/full entry array | Accepted |
+| Local trusted bios and private user-space copies | Accepted |
+| Matching APFS map/NXSB descriptor pair | Accepted |
+| SQ/CQ phase wrap and guarded 16 KiB transport | Accepted |
+| Complete descriptor area, same-epoch anchor/UUID and newest descriptor-complete group | Accepted 2 December |
+| Referenced ephemeral objects and physical object map | **Next new read-only work** |
+| Volume/tree/encryption access and usable filesystem | Pending after object validation |
+| Independent DMA retirement/reuse, general block service, mount and persistence | Unqualified; retain all backing |
+
+Charging has been restored to the accepted guarded 300 mA profile within its original finite two-hour deadline, independently of storage. The new exact-plan admission is predeclared/tested, not a retroactive acceptance of the earlier 1-Ah refusal. No 100% requirement or new charging pilot is introduced. This scan epoch is consumed: no additional NAND command, forced unload, reset or backing release.
+
+## Historical checkpoint log
+
+The dated sections below preserve what was known at their own checkpoint. Statements such as “next ring test,” “scan pending” or “no candidate ready” in these historical sections are superseded by the current state above. Consult the current table before scheduling hardware; do not repeat a completed gate because an older section still describes it as pending.
+
+## Historical physical checkpoint: verified16KiB multiblock Reads — 2026-11-30
 
 One fresh owner-attended epoch completed four independent4KiB reference Reads and two16KiB Reads of their combined span. All six exact CQEs and guarded512/2,048-word arrivals pass, with six snapshots and seven stability checks. Both complete16KiB copies match every reference slice and each other. Six bios and six full private user copies pass; loader/helper return0.
 
@@ -10,7 +31,7 @@ The established Pongo-then-RAM procedure was used, all twelve runtime hashes and
 
 This page is the repository-side storage milestone ledger. **Git source, tests, the physical measurement archive and GitHub issues must agree**; no compile-time result is a physical NAND success. The owner-private original Apple kernelcache, raw NAND/user metadata and hardware identifiers stay outside Git. This checkpoint follows main commit `85c489166199ae8002d3655417f69646278d538b` and is updated with each subsequent evidence-backed change.
 
-## Current physical checkpoint: seventeen Reads across the first SQ/CQ wrap — 2026-11-27
+## Historical physical checkpoint: seventeen Reads across the first SQ/CQ wrap — 2026-11-27
 
 Runtime source `e615632558f22786c51e7404b2bc2f714c856e7c` ran once in a fresh exact-image/direct-USB/key-only epoch. All 17 exact CQEs, guarded 4 KiB arrivals, snapshots, 18 core stability checks, 17 Linux bios and 17 private user copies pass. Each 16-entry queue wraps once; old slot-zero CQ/SQ images pass and command 17 has phase0/status0/CID17/SQID1/head1. Every known-sector repeat matches. No data/tag reuse or APFS validation is inferred.
 
@@ -22,7 +43,7 @@ The declared 300-second reserve protocol passed fresh and immediate windows afte
 
 The new image booted and all twelve runtime hashes passed. The guarded300mA startup selector and original-input rollback were observed. The declared eight-sample power gate refused before any NAND-attempt marker or storage activation: reserve914,000–915,000uAh was below916,674uAh, with some cell readings above the unchanged strict4.1V ceiling. No new NAND Reads, Writes or multiblock transport result followed. The seventeen-Read acceptance stays current. [Preflight measurements and recovery step](N71_S8000_MULTIBLOCK_PREFLIGHT_2026_11_30.md).
 
-## Prepared next trial: mixed 4KiB/16KiB Reads — finalized2026-11-30
+## Historical prepared trial: mixed 4KiB/16KiB Reads — finalized2026-11-30
 
 The [six-command multiblock candidate](N71_S8000_MULTIBLOCK_TRIAL_2026_11_30.md) is built, host-tested and RAM-packaged, with four independent4KiB references followed by two16KiB Reads of the same span. All data allocations/snapshots/targets have32KiB backing; bulk TCB/SGLs contain four4KiB PFNs, with unchanged tag0 and no buffer/tag reuse. Ten new mixed-size tests, the named300-second reserve model and guarded300mA startup selector are included in the complete2,039-test pass. Exact-kernel module/static helper builds, all12 archive hashes and unchanged kernel/DTB/native-charger bytes pass. [Candidate manifest](N71_S8000_MULTIBLOCK_CANDIDATE_2026_11_30.json). No physical multiblock result or full scan is claimed; the seventeen-Read acceptance above remains current. A new attended boot and independent new-epoch/power/once-only gates are required.
 
@@ -350,17 +371,17 @@ Normal shutdown then observed CSTS 0x7/CFS and disable timed out. Both masters w
 
 A separate default-off `ans_io_queue_delete_once` mode implements bounded Admin Delete SQ then Delete CQ after both known-good Create completions. It follows the inspected native Linux queue teardown order without copying its memory-release behavior. Every existing DMA allocation and owner remains pinned. The exact-kernel ARM64 build, all 1,919 host tests, HBPP audit and evidence validator pass; an inert RAM image is prepared. This remains an untested physical hypothesis for the post-create CFS, not an accepted fix or a data Read. The current faulted boot is not reused. See [empty-queue deletion scope and acceptance](N71_S8000_IO_QUEUE_DELETE_TRIAL_2026_11_24.md).
 
-## Mandatory next steps (fail-closed)
+## Current next steps and ownership rules
 
-1. **Original Apple policy and the bounded Linux trial remain distinct:** the original Read wire builder, PRP/IOVM generator, mapper alternatives and conditional CDW0-bit13 source flow are qualified as documented; live iOS provider/predicate/factory values remain unobserved. Do not claim those runtime values from a PCI personality or accepted queue commands. The first explicit Linux Read has now physically accepted the fixed flags32 FlatDMA configuration, disjoint source-verified tag1, known Identify-derived device-to-host descriptor pattern, all owned/pre-BME publication gates, and the already accepted queue lifecycle. Its exact I/O CQE and independent guarded data arrival are accepted for one Read; Identify alone was not that evidence. Future reads must retain this explicit configuration and their own completion/data proof. The original iOS-policy investigation remains open and is not silently marked complete. See [the explicit Read trial](N71_S8000_LBA0_READ_TRIAL_2026_11_24.md).
-2. **Independent DMA lifetime:** identify a transaction-drain/fence mechanism or retain all mapped pages and driver ownership through the entire experimental boot. `CSTS`, CC, BME-off and DART bit31-clear **do not prove quiescence**.
-3. **Owner-attended hardware preflight:** stable battery reserve preferably at least 50%, physically qualified bounded charger and temperature below the owner's maximum 38°C, healthy VBUS, fresh clean S3E epoch. Do not loosen the user's temperature ceiling or silently alter brightness.
-4. **Bounded Linux block path accepted, broader service remains gated:** four trusted Linux bios and their real hardware Reads passed. Reuse that evidence rather than first-access/capacity discovery. Next explicitly qualify broader admission, ring phase/wrap, lifetime/reuse and error behavior before exposing a usable read-only service. Keep payload bytes/hashes private and do not reuse this held epoch.
-5. **Usable read-only block device:** the temporary private kernel gendisk path is accepted; a generally openable/arbitrary-request interface still requires qualified admission/lifetime/error rules. Disable automount and fail writes closed. NAND writes, formatting or installing Linux internally require separate explicit approval, backup and recovery planning.
+1. Reuse accepted Identify/capacity, GPT, bio/user-copy, APFS pair, queue wrap, 16 KiB transport and complete descriptor scan. Do not schedule those as separate discovery tests.
+2. Validate referenced ephemeral data objects and physical object-map contents in a newly bounded read-only plan, then volume/tree/encryption access. Descriptor completeness alone is not mountability.
+3. Keep the original experimental owner and every mapped allocation held throughout the consumed boot; controller status/BME-off do not establish global DMA retirement. New hardware needs a newly prepared, attended RAM epoch.
+4. Use the named exact-plan energy admission with fresh electrical/gauge measurements, direct USB/identity/hash checks and independently verified native rollback. Keep the owner's temperature limit; restore only the explicitly authorized native charger within its recorded finite deadline, without guard bypass or automatic renewal.
+5. A usable arbitrary-request read-only block service still needs its own admission/lifetime/error qualification. Write access, formatting or installing Linux internally are not part of this read-only result and require explicit scope, backup and recovery preparation.
 
-## GitHub issue coordination
+## GitHub issue coordination — read 2 December 2026
 
-Issue numbers **#1–#8** currently track touch, Wi-Fi, Bluetooth, boot, Kali, UI, SSH and power. No standalone storage issue exists in the retrieved list. A request to create the storage issue through the GitHub connector on 2026-11-23 was denied with **HTTP 403 (Resource not accessible by integration)**; do not assert that an issue was created. This version-controlled ledger is the canonical storage acceptance record until an authorized GitHub issue can be opened. Link any eventual issue back to this document.
+The retrieved GitHub issues remain #1–#8 (touch, Wi-Fi, Bluetooth, boot, Kali, UI, SSH and power); no standalone storage issue was returned. Several issue bodies and old roadmap statements lag later accepted reports. This current version-controlled ledger and linked measured reports are the storage baseline. No issue/comment was created or changed during this reconciliation. A historical 2026-11-23 issue-creation call returned HTTP403; no successful storage-issue creation is inferred from that attempt.
 
 ## Verification / provenance rules
 

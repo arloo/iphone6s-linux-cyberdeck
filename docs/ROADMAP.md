@@ -1,28 +1,14 @@
-# Hardware-first roadmap — reviewed 2026-11-16
+# Hardware-first roadmap — current storage reviewed 2 December 2026
 
-Latest APFS acceptance (27 November): one fresh four-pread1,2,1,2 trial validates the matching map/NXSB descriptor group, both checksums/headers, shared transaction and five unique/nonoverlapping mappings inside its data window, including required spaceman/reaper links. Seven virtual-volume references are counted. Transport/user-copy/teardown and retained-RAM checks pass; all backing stays held, owner ref1 Live. [Physical proof](N71_S8000_APFS_CHECKPOINT_PAIR_SUCCESS_2026_11_27.md), [measured acceptance](N71_S8000_APFS_CHECKPOINT_PAIR_ACCEPTANCE_2026_11_27.json).
+The [canonical storage ledger](N71_S8000_STORAGE_ACCEPTANCE_2026_11_23.md) leads hardware scheduling. **Do not repeat accepted capacity, GPT, trusted bio/user copy, descriptor-pair, SQ/CQ-wrap, 16 KiB transport or complete descriptor-scan tests as discovery.** Dated reports preserve historical boundaries; they do not override the latest measured result.
 
-Next metadata boundary: complete checkpoint-descriptor selection and referenced data/object-map/volume qualification. The private descriptor area exceeds one accepted nonwrapping queue cycle; qualify bounded command/CQE progression and ring phase wrap with distinct retained buffers before a complete scan. The accepted two-slot group is not declared the newest checkpoint. Independent DMA retirement/reuse and broader request/error lifetime still gate general service/mounting/persistence. Further NAND hardware needs a fresh attended epoch; the current owner stays held. No next ring/scan image is declared ready.
+Latest storage acceptance: **71 physical Reads cover the whole descriptor area**, with a same-epoch block-zero/UUID anchor, 140 validated descriptor-complete groups and newest-group selection. All exact CQEs, four queue wraps/55 prior-slot checks, guarded data/copies, normal stop and five retained-RAM observations pass. Original owner/ref1 and all backing remain held; interfaces are removed. [Physical report](N71_S8000_DESCRIPTOR_SCAN_SUCCESS_2026_12_02.md), [sanitized acceptance](N71_S8000_DESCRIPTOR_SCAN_ACCEPTANCE_2026_12_02.json).
 
-Earlier complete primary GPT acceptance remains valid: the same-epoch header and all128 entries/full16KiB array CRC passed, with one used APFS-type partition and valid ranges/overlap checks. [GPT proof](N71_S8000_GPT_FULL_ARRAY_SUCCESS_2026_11_26.md). The current APFS owner is closed/held and cannot be retried or unloaded.
+**Next new storage work:** validate referenced ephemeral objects and the physical object map, then volume/tree/encryption access. A usable filesystem, general block service and persistence remain unqualified. The scan epoch is consumed; new NAND work requires a prepared explicit plan and fresh attended RAM boot. No retry, reset or original-owner/backing release is allowed.
 
-Power: eight fresh positive samples admitted the APFS trial at29–30%, mean+276.5mA,33.6C and VBUS4.750–4.775V. Postflight was31%, Good/Charging,+241mA on the unchanged500mA/7200s native profile; physical two-hour expiry remains untested. [Charging contract](N71_S8000_TWO_HOUR_CHARGE_PROFILE_2026_11_26.md).
+Charging is restored to the same guarded 300 mA finite profile, resumed after the scan within its original two-hour deadline. Short net-positive observations are accepted; sustained full-lease/full-charge operation remains unqualified. The [exact-plan three-window energy protocol](N71_S8000_DESCRIPTOR_SCAN_ENERGY_PROTOCOL_2026_12_02.md) supersedes the fixed 1-Ah admission only for this named new scan protocol; prior gate refusals remain recorded. No 100% charge requirement is imposed.
 
-Earlier layout checkpoint: CPU-only inspection of the previously retained LBA0/LBA1 targets found the valid native4KiB GPT header without new NAND I/O. That historical read count stays4; the later prefix trial above is a separate four-Read epoch. [Earlier CPU-only flags](N71_S8000_RETAINED_GPT_HEADER_OBSERVATION_2026_11_26.json).
-
-Userspace probe acceptance (26 November): the corrected /dev-node ARM64 helper has completed four actual private NAND preads through the trusted Linux bio path, with all user copies and full-sector pair comparisons passing. Exact queue deletion and conservative retained-owner shutdown passed in a fresh epoch. General block service, arbitrary requests, ring/buffer lifetime/error handling, independent DMA retirement and persistence remain open. [Physical acceptance](N71_S8000_USERSPACE_PREAD_SUCCESS_2026_11_26.md).
-
-Earlier storage candidate preparation (26 November): a default-off, root-only four-pread character probe is built and host-tested over the accepted trusted-bio transport. It qualifies local userspace initiation and returned-data lifetime without exposing a general block disk or reusing DMA buffers. The exact image has booted with strict identity/runtime checks, but 30% reserve defers its first userspace pread trial during separately guarded recovery. No new physical NAND trial is claimed. [Implementation, lifetime and physical gate](N71_S8000_USERSPACE_PREAD_PROBE_TRIAL_2026_11_26.md).
-
-Latest storage checkpoint (25 November): the initial and final two namespace LBAs have each passed a separate four-bio physical Linux block trial, with private repeat equality and conservative retained-owner shutdown. The final pair extends addressing evidence, not whole-drive reliability. Broader request admission, ring/buffer lifetime and error handling must be qualified before read-only userspace disk service; independent DMA retirement and persistence remain open. [Final-sector proof](N71_S8000_RO_BLOCK_TAIL_PAIR_TRIAL_2026_11_25.md#physical-acceptance-last-two-lba-linux-bios).
-
-**Storage status update (2026-11-25):** The real N71/S8000 temporary read-only gendisk completed four trusted Linux bios for NS1/LBA0,LBA1,LBA0,LBA1. All wire CQEs, independent guarded data, private returned-sector equalities and bounded RAM observations passed, followed by Delete SQ/CQ and shutdown/disable/BME-off. Software disk removed; DMA/owners retained. Next qualify broader request admission, ring/reuse/lifetime and error policy before usable userspace access. [Physical block-path evidence](N71_S8000_RO_BLOCK_BRIDGE_TRIAL_2026_11_24.md#physical-acceptance-four-linux-bios-over-real-nvme) and [canonical ledger](N71_S8000_STORAGE_ACCEPTANCE_2026_11_23.md).
-
-The [temporary read-only kernel block bridge](N71_S8000_RO_BLOCK_BRIDGE_TRIAL_2026_11_24.md) has now physically passed its four-bio budget on qualified external power. Its userspace opens remain denied and all DMA retained. Arbitrary access and a usable disk remain later work.
-
-Active target: **N71 / Samsung S8000**. N71m / S8003 remains deferred until compatible hardware is available.
-
-Physical storage progress: [six exact Reads with verified16KiB multiblock data](N71_S8000_MULTIBLOCK_SUCCESS_2026_11_30.md) are now physically accepted. Both bulk copies match all four independent reference sectors and each other, with complete guards, normal stop and all backing retained. The [earlier seventeen-Read SQ/CQ wrap](N71_S8000_CQ_WRAP_SUCCESS_2026_11_27.md) remains accepted history. Complete descriptor scan, newest-checkpoint selection, general storage, independent DMA retirement, mounting and persistence remain open.
+Active target: **N71 / Samsung S8000**. N71m / S8003 remains deferred until compatible hardware is available. The broader product qualification tasks below retain their own scopes and do not reopen accepted storage gates.
 
 ## Achieved on physical N71
 
@@ -47,7 +33,7 @@ The Dell is the currently available controlled Bluetooth peer. Keyboard/mouse HI
 - Authenticated key-only SSH and Telnet closure **passed in the current RAM session**; fresh-boot recovery and host-key continuity are pending: [physical cutover](N71_USB_SSH_CUTOVER_2026_11_16.md).
 - Touch edge accuracy, latency, stuck-contact checks and repeated-boot endurance.
 - Longer concurrent Wi-Fi/Bluetooth traffic, 5 GHz association, reconnect/recovery and idle behavior.
-- Power management: suspend/resume and sustained charging/full-charge behavior. The current charging lease expires after one hour.
+- Power management: suspend/resume and sustained charging/full-charge behavior. The explicit research profile is finite, up to two hours, with no automatic renewal; full-duration expiry remains unqualified.
 - HID input, A2DP playback and LE application profiles when appropriate devices are available.
 - GitHub Actions activation remains separate from local tests; the template is prepared, no remote CI success claimed.
 

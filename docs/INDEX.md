@@ -5,7 +5,11 @@ Reviewed 2026-11-17. Current guides lead; dated experiment reports preserve the 
 
 ## Current guides
 
-- [Prepared complete APFS descriptor-area scan — 2026-12-02](N71_S8000_DESCRIPTOR_SCAN_TRIAL_2026_12_02.md)
+- [Complete APFS descriptor scan and newest descriptor-complete selection — 2026-12-02](N71_S8000_DESCRIPTOR_SCAN_SUCCESS_2026_12_02.md)
+- [Sanitized 71-Read physical acceptance](N71_S8000_DESCRIPTOR_SCAN_ACCEPTANCE_2026_12_02.json)
+- [Predeclared exact-plan energy admission](N71_S8000_DESCRIPTOR_SCAN_ENERGY_PROTOCOL_2026_12_02.md)
+
+- [Historical preparation of the now-accepted descriptor scan — 2026-12-02](N71_S8000_DESCRIPTOR_SCAN_TRIAL_2026_12_02.md)
 - [Sanitized descriptor-scan candidate](N71_S8000_DESCRIPTOR_SCAN_CANDIDATE_2026_12_02.json)
 - [Physical16KiB multiblock Read acceptance — 2026-11-30](N71_S8000_MULTIBLOCK_SUCCESS_2026_11_30.md)
 - [Sanitized six-Read acceptance](N71_S8000_MULTIBLOCK_ACCEPTANCE_2026_11_30.json)
