@@ -17,6 +17,10 @@
 
 Charging has been restored to the accepted guarded 300 mA profile within its original finite two-hour deadline, independently of storage. The new exact-plan admission is predeclared/tested, not a retroactive acceptance of the earlier 1-Ah refusal. No 100% requirement or new charging pilot is introduced. This scan epoch is consumed: no additional NAND command, forced unload, reset or backing release.
 
+## Latest object-stage result — 2 December 2026
+
+The [new object trial](N71_S8000_APFS_OBJECTS_PHYSICAL_2026_12_02.md) completed five exact guarded Reads. Checkpoint binding and spaceman checksum/identity/local bounds pass; the first free-queue root was read but refused by the CPU validator. Five other mapped objects and OMAP remain unread. The partial request budget timed out; shutdown/disable reachedCSTS7, so this is not clean controller closure. Both masters areoff, interfaces removed and all original backing/ownership remain held. Diagnose the existing CPU copy without another NAND command. Prior descriptor scan/transport acceptance remains unchanged.
+
 ## Next object trial prepared — 2 December 2026
 
 The CPU-only observer recovered all seven typed object references from the already retained map/NXSB copies without another NAND Read. Original Read count stays71; original ownership is now ref3/Live because failed/corrected observers both retain their ordinary references. This is a new CPU observation, not a repeat descriptor scan or object-data acceptance. The [eleven-Read object image](N71_S8000_APFS_OBJECTS_TRIAL_2026_12_02.md) is built and passes2,118host tests; [candidate](N71_S8000_APFS_OBJECTS_CANDIDATE_2026_12_02.json). It verifies the saved checkpoint binding, reads all seven mapped objects and the physical OMAP object. Physical object validation requires a fresh attended RAM boot; the current consumed owner is not reused or released.
