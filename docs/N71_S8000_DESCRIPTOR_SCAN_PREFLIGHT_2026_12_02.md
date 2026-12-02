@@ -1,0 +1,9 @@
+# Descriptor scan candidate booted; admission stopped before NAND — 2 December 2026
+
+The owner booted the [prepared descriptor-scan RAM candidate](N71_S8000_DESCRIPTOR_SCAN_TRIAL_2026_12_02.md). Exact board, kernel, all twelve runtime hashes, direct USB, freshly pinned key-only SSH and an unused storage epoch passed. The independent native charger completed normal removal and original-input rollback before admission sampling. The image and transport code are unchanged. [Sanitized result](N71_S8000_DESCRIPTOR_SCAN_PREFLIGHT_2026_12_02.json).
+
+Eight fresh samples over 15.08 seconds reported 63% and a minimum 779,000 uAh remaining, with 1,248,000 uAh full-charge capacity, 3.919–4.018 V and 33.6 °C. The existing absolute 1,000,000 uAh reserve floor refused the trial before the later admission checks or any NAND Read. This is a protocol refusal, not an observed storage or image failure. At that measured full-charge capacity the absolute floor corresponds to about 80.13% remaining; a reported percentage alone does not qualify a later attempt.
+
+Neither host nor guest storage-attempt marker exists. A same-boot postflight independently confirmed no S3E storage module, block/character interface or pending storage attempt, and all runtime hashes still match. No helper/module insertion, NAND Read/Write, filesystem mount or raw payload export occurred. The previous physical six-Read acceptance remains the last accepted storage trial; full descriptor scanning and ephemeral-object validation remain pending.
+
+The next physical step is the same candidate after charging in iOS, using the established manual Pongo and RAM upload commands. A new boot identity, pinned SSH key, untouched artifact/source hashes, native-only rollback, fresh full power window and immediate sample remain required. No charging rearm, admission reduction, original-owner release, repeated storage trial or automatic USB reset is introduced.
