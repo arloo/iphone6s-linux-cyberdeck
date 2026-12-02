@@ -25,8 +25,8 @@
   "gzip_CPIO_roundtrip_verified": true,
   "storage_autoload": false,
   "helper_autostart": false,
-  "physically_booted": false,
-  "hardware_loaded": false,
+  "physically_booted": true,
+  "hardware_loaded": true,
   "objects_physically_accepted": false,
   "fresh_attended_boot_required": true,
   "module_name": "n71_s3e_apfs_objects_once",
@@ -61,5 +61,12 @@
   "private_metadata_payload_or_hash_published": false,
   "prior_epoch_original_owner_refcount": 5,
   "prior_epoch_additional_NAND_commands": 0,
-  "prior_epoch_total_NAND_Reads": 3
+  "prior_epoch_total_NAND_Reads": 3,
+  "storage_epoch_consumed": true,
+  "exact_reads_completed": 9,
+  "transport_physically_accepted": true,
+  "mapped_ephemeral_objects_physically_accepted": true,
+  "mapped_reference_graph_physically_accepted": true,
+  "physical_omap_accepted": false,
+  "physical_result": "N71_S8000_FIVE_OBJECTS_PHYSICAL_2026_12_02.json"
 }

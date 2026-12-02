@@ -1,5 +1,8 @@
 # Current valid pair: prepared nine-Read object trial
 
+**Later physical result:** all9Reads and normal stop pass; five ephemeral objects and their reference graph pass, including136ghost records. OMAP checksum/header/identity fail, so whole-plan parser acceptance is not claimed. [Actual measurement](N71_S8000_FIVE_OBJECTS_PHYSICAL_2026_12_02.md). This candidate epoch is consumed.
+
+
 The v2 eleven-Read image consumed its epoch after three successful guarded Reads
 refused a stale saved checkpoint plan. The retained current map/NXSB pair itself
 is valid. Its five mappings can be reused as parsed metadata without another

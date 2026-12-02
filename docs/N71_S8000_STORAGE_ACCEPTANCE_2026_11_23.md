@@ -1,6 +1,11 @@
 # N71/S8000 internal NAND — authoritative Git acceptance checkpoint (2026-11-23)
 
-## Next prepared image: current valid pair, nine Reads
+## Latest physical acceptance: five ephemeral objects and reference graph
+
+The [nine-Read current-pair trial](N71_S8000_FIVE_OBJECTS_PHYSICAL_2026_12_02.md) passes all9commands/guards/bios/user copies and normal shutdown/disable (CSTS9then0, masters off, interfaces gone). All5mapped ephemeral objects and their complete mapped-reference graph pass;136ghost records validate in retained CPU memory with no extra NAND command. OMAP's checksum/type/identity/header transaction fail; no tree/volume metadata is exported and no whole-checkpoint/mount acceptance follows. Cause remains unresolved; stale/reclaimed reference is only a hypothesis. Original owner isref2/Live after the CPU observer and all backing is held. No NAND retry/reset/release in this consumed epoch. Native300mA input was restored within its original deadline; latest24%/37.1C/-104mA is net discharging. Next: current usable descriptor/OMAP selection, then OMAP tree/volume access. Accepted capacity/GPT/ring/multiblock/full-descriptor capability evidence remains closed.
+
+
+## Historical preparation: current valid pair, nine Reads
 
 [Five current mapped references have been extracted from the same three retained CPU copies](N71_S8000_CURRENT_PAIR_OBJECTS_2026_12_02.md), with zero new NAND commands. The valid block-zero anchor is older and has no live descriptor/data window; it is not a newest-checkpoint locator. The selected complete pair is UUID/geometry-bound, but not claimed globally newest. Original owner is nowref5/Live after bounded CPU observers; all prior retention/no-retry restrictions remain. The next fixed plan has9Reads (anchor+map+NXSB+5objects+OMAP), same corrected helper/native profile,18focused tests and exact geometry/hash checks. [Exact prepared candidate](N71_S8000_CURRENT_PAIR_OBJECTS_CANDIDATE_2026_12_02.json). Fresh attended RAM boot required, preferably direct DFU without intervening iOS. Complete object validation still awaits physical execution.
 
@@ -28,7 +33,7 @@ The current interrupted object epoch has controllerCSTS7, both masters off, inte
 | Matching APFS map/NXSB descriptor pair | Accepted |
 | SQ/CQ phase wrap and guarded 16 KiB transport | Accepted |
 | Complete descriptor area, same-epoch anchor/UUID and newest descriptor-complete group | Accepted 2 December |
-| Referenced ephemeral objects and physical object map | **Next new read-only work** |
+| Five mapped ephemeral objects/local reference graph; physical object map | Ephemeral subset/graph accepted; OMAP refused and remains next |
 | Volume/tree/encryption access and usable filesystem | Pending after object validation |
 | Independent DMA retirement/reuse, general block service, mount and persistence | Unqualified; retain all backing |
 

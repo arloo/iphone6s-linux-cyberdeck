@@ -5,6 +5,9 @@ Reviewed 2026-11-17. Current guides lead; dated experiment reports preserve the 
 
 ## Current guides
 
+- [Latest physical acceptance: five mapped objects and reference graph; OMAP refused](N71_S8000_FIVE_OBJECTS_PHYSICAL_2026_12_02.md)
+- [Sanitized nine-Read physical measurement](N71_S8000_FIVE_OBJECTS_PHYSICAL_2026_12_02.json)
+
 - [Prepared nine-Read current valid pair; zero new NAND for reference extraction](N71_S8000_CURRENT_PAIR_OBJECTS_2026_12_02.md)
 - [Exact nine-Read candidate](N71_S8000_CURRENT_PAIR_OBJECTS_CANDIDATE_2026_12_02.json)
 
