@@ -111,7 +111,7 @@ int main(void){unsigned i;char *a[]={"probe","--objects","4000","4999","/usr/lib
   q=self.run_c(r'''
 int main(void){char *a[]={"probe","--objects","4000","4999","/usr/lib/cyberdeck/n71-apfs-object-plan-PRIVATE.bin",0};unsigned char saved;
  reset();metadata[8]^=1;assert(helper_main(5,a)==1);assert(reads==3&&next_writes==0&&removed==1);
- reset();saved=blocks[3][500];blocks[3][500]^=1;assert(helper_main(5,a)==1);assert(reads==4&&next_writes==0&&removed==1);blocks[3][500]=saved;
+ reset();saved=blocks[3][500];blocks[3][500]^=1;assert(helper_main(5,a)==1);assert(reads==11&&next_writes==0&&removed==1);blocks[3][500]=saved;
  reset();fail_save=1;assert(helper_main(5,a)==1);assert(reads==11&&next_writes==1&&removed==2);
  reset();bad_plan=1;assert(helper_main(5,a)==1);assert(reads==0&&created==0);
  return 0;}

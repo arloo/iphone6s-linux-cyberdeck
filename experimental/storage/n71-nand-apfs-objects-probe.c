@@ -64,7 +64,7 @@ int main(int argc,char **argv)
 {
  const char *node="/dev/n71nand-probe";unsigned char meta[N71_OBJ_META_MAX_BYTES]={0};
  unsigned char check[N71_OBJ_META_MAX_BYTES]={0},*data=NULL;const unsigned char *objects[N71_OBJ_READ_MAX_MAPS];
- unsigned long long first,last,part;unsigned meta_bytes=0,n=0,count=0,i,major=0,spaceman=0,reaper=0,reap_lists=0,trees=0;
+ unsigned long long first,last,part;unsigned meta_bytes=0,n=0,count=0,i,major=0,spaceman=0,reaper=0,reap_lists=0,trees=0,ghosts=0;
  struct stat st;struct statfs fs;struct n71_obj_result object;struct n71_obj_omap_refs omap_refs={0};
  const struct rlimit no_core={0,0};struct timespec delay={0,100000000};
  int fd=-1,created=0,plan_fd=-1,rc=1;
@@ -120,16 +120,28 @@ int main(int argc,char **argv)
     fputs("SAME_CHECKPOINT_ANCHOR_PAIR_BINDING_FAILED\n",stderr);goto done;
    }
    explicit_bzero(check,sizeof(check));
-  } else if(i>=3U&&i<n+3U) {
-   unsigned type=n71_layout_le32(n71_obj_entry(meta,i-3U))&65535U;
-   if(n71_obj_validate(meta,i-3U,b,4096U,&object)){
-    fprintf(stderr,"APFS_OBJECT_INVALID index=%u no_retry=1\n",i-3U);goto done;
-   }
-   objects[i-3U]=b;
-   if(type==5U)spaceman++;else if(type==17U)reaper++;else if(type==18U)reap_lists++;else trees++;
-  } else if(i==n+3U&&n71_obj_omap_validate(meta,b,4096U,&omap_refs)){
-   fputs("OMAP_OBJECT_INVALID_NO_RETRY\n",stderr);goto done;
+  } else if(i>=3U&&i<n+3U)objects[i-3U]=b;
+ }
+ /* After binding the checkpoint, all remaining coordinates are fixed and
+  * already bounded. Complete the once-only transport budget before CPU
+  * interpretation, so a supported-format gap cannot strand its next bio.
+  * Failed/short I/O and an invalid first-three-read binding still stop. */
+ for(i=0;i<n;i++) {
+  unsigned type=n71_layout_le32(n71_obj_entry(meta,i))&65535U;
+  if(n71_obj_validate(meta,i,objects[i],4096U,&object)){
+   fprintf(stderr,"APFS_OBJECT_INVALID index=%u no_retry=1\n",i);goto done;
   }
+  if(type==5U)spaceman++;else if(type==17U)reaper++;else if(type==18U)reap_lists++;else {
+   unsigned j;trees++;
+   for(j=0;j<n71_layout_le32(objects[i]+36);j++){
+    struct n71_obj_record record;
+    if(!n71_obj_btree_record(objects[i],4096U,j,&record))goto done;
+    ghosts+=record.ghost;
+   }
+  }
+ }
+ if(n71_obj_omap_validate(meta,data+4096U*(count-1U),4096U,&omap_refs)){
+  fputs("OMAP_OBJECT_INVALID_NO_RETRY\n",stderr);goto done;
  }
  if(spaceman!=1U||reaper!=1U||!n71_obj_graph_valid(meta,objects)){
   fputs("OBJECT_REFERENCE_GRAPH_INVALID\n",stderr);goto done;
@@ -137,8 +149,8 @@ int main(int argc,char **argv)
  if(save_next(first,last,meta,data+8192U,data+4096U*(count-1U),&omap_refs)){
   fputs("PRIVATE_NEXT_REFERENCES_SAVE_FAILED\n",stderr);goto done;
  }
- printf("APFS_OBJECTS_PASS reads=%u mapped_objects=%u checksums_headers_identity=1 local_shape_bounds=1 free_queue_child_links=1 reaper_chain_links=1 spaceman=%u reaper=%u reap_lists=%u free_queue_nodes=%u omap_object_valid=1 physical_omap_root_bounded=1 previously_selected_checkpoint_binding=1 full_descriptor_rescan=0 filesystem_tree_walked=0 volume_superblocks_read=0 raw_payload_and_hashes_exported=0 private_next_refs_RAM_only=1 writes_NAND=0 filesystem_mounted=0\n",
-        count,n,spaceman,reaper,reap_lists,trees);
+ printf("APFS_OBJECTS_PASS reads=%u mapped_objects=%u checksums_headers_identity=1 local_shape_bounds=1 free_queue_child_links=1 reaper_chain_links=1 spaceman=%u reaper=%u reap_lists=%u free_queue_nodes=%u free_queue_ghost_records=%u omap_object_valid=1 physical_omap_root_bounded=1 previously_selected_checkpoint_binding=1 full_descriptor_rescan=0 filesystem_tree_walked=0 volume_superblocks_read=0 raw_payload_and_hashes_exported=0 private_next_refs_RAM_only=1 writes_NAND=0 filesystem_mounted=0\n",
+        count,n,spaceman,reaper,reap_lists,trees,ghosts);
  rc=0;
  done:
  if(data){explicit_bzero(data,4096U*count);free(data);}

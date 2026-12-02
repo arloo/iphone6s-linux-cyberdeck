@@ -66,7 +66,7 @@ static inline int n71_obj_find(const unsigned char *m,unsigned long long oid,uns
  }
  return -1;
 }
-struct n71_obj_record { unsigned key,key_bytes,value,value_bytes; };
+struct n71_obj_record { unsigned key,key_bytes,value,value_bytes,ghost; };
 static inline int n71_obj_btree_record(const unsigned char *b,unsigned bytes,unsigned i,
  struct n71_obj_record *out)
 {
@@ -80,9 +80,20 @@ static inline int n71_obj_btree_record(const unsigned char *b,unsigned bytes,uns
     free_at<keybase||free_at>end||free_end<free_at||free_end>end||n>table_bytes/entry)return 0;
  p=b+table+entry*i;koff=n71_obj_le16(p);voff=n71_obj_le16(p+((flags&4U)?2U:4U));
  klen=(flags&4U)?16U:n71_obj_le16(p+2);vlen=(flags&4U)?8U:n71_obj_le16(p+6);
- if(klen!=16U||vlen!=8U||koff==65535U||voff==65535U||
-    koff>free_at-keybase||klen>free_at-keybase-koff||voff>end-free_end||voff<vlen)return 0;
- out->key=keybase+koff;out->key_bytes=klen;out->value=end-voff;out->value_bytes=vlen;return 1;
+ if(klen!=16U||koff==65535U||koff>free_at-keybase||klen>free_at-keybase-koff)return 0;
+ out->key=keybase+koff;out->key_bytes=klen;out->ghost=0;
+ if(voff==65535U) {
+  /* Apple BTREE_ALLOW_GHOSTS: a free-queue leaf ghost is an implicit
+   * one-block extent, not missing data and never a pointer to read.
+   * Nonroot leaf syntax is provisional; graph validation below MUST
+   * establish the owning root's permission. Never permit index ghosts. */
+  if(!(flags&2U)||n71_obj_le16(b+34)||n71_layout_le32(b+28)!=9U||
+     (!(flags&4U)&&vlen!=0U)||
+     (root&&!(n71_layout_le32(b+bytes-40U)&4U)))return 0;
+  out->value=out->value_bytes=0;out->ghost=1;return 1;
+ }
+ if(vlen!=8U||voff>end-free_end||voff<vlen)return 0;
+ out->value=end-voff;out->value_bytes=vlen;return 1;
 }
 static inline int n71_obj_btree_local(const unsigned char *b,unsigned bytes,unsigned type)
 {
@@ -189,16 +200,40 @@ static inline int n71_obj_validate(const unsigned char *m,unsigned index,const u
 }
 static inline int n71_obj_graph_valid(const unsigned char *m,const unsigned char *const *data)
 {
- unsigned i,j,n=n71_obj_count(m);
+ unsigned i,j,n=n71_obj_count(m),owner[N71_OBJ_READ_MAX_MAPS];
+ if(!n||n>N71_OBJ_READ_MAX_MAPS||!data)return 0;
+ for(i=0;i<n;i++)owner[i]=~0U;
+ /* Resolve each root's own policy along validated child identities/levels.
+  * A different tree's permission cannot authorize an orphan/shared node. */
+ for(i=0;i<n;i++)if((n71_layout_le32(data[i]+24)&65535U)==2U) {
+  unsigned queue[N71_OBJ_READ_MAX_MAPS],head=0,tail=0,seen=0;
+  unsigned allow_ghosts=!!(n71_layout_le32(data[i]+4096U-40U)&4U);
+  queue[tail++]=i;
+  while(head<tail) {
+   unsigned at=queue[head++];const unsigned char *b=data[at];
+   if(seen&(1U<<at))return 0;
+   seen|=1U<<at;
+   if(owner[at]!=~0U&&owner[at]!=i)return 0;
+   owner[at]=i;
+   for(j=0;j<n71_layout_le32(b+36);j++) {
+    struct n71_obj_record rec;
+    if(!n71_obj_btree_record(b,4096U,j,&rec))return 0;
+    if(rec.ghost&&!allow_ghosts)return 0;
+    if(n71_obj_le16(b+34)) {
+     int child;
+     if(rec.ghost)return 0;
+     child=n71_obj_find(m,n71_layout_le64(b+rec.value),3U,9U);
+     if(child<0||n71_obj_le16(data[child]+34)+1U!=n71_obj_le16(b+34)||tail>=n)return 0;
+     queue[tail++]=(unsigned)child;
+    }
+   }
+  }
+ }
  for(i=0;i<n;i++) {
   const unsigned char *b=data[i];unsigned type=n71_layout_le32(b+24)&65535U;
-  if((type==2U||type==3U)&&n71_obj_le16(b+34)) {
-   for(j=0;j<n71_layout_le32(b+36);j++) {
-    struct n71_obj_record r;int child;
-    if(!n71_obj_btree_record(b,4096U,j,&r))return 0;
-    child=n71_obj_find(m,n71_layout_le64(b+r.value),3U,9U);
-    if(child<0||n71_obj_le16(data[child]+34)+1U!=n71_obj_le16(b+34))return 0;
-   }
+  if(type==3U)for(j=0;j<n71_layout_le32(b+36);j++) {
+   struct n71_obj_record rec;
+   if(!n71_obj_btree_record(b,4096U,j,&rec)||(rec.ghost&&owner[i]==~0U))return 0;
   }
   if(type==17U) {
    unsigned count=n71_layout_le32(b+68),seen=0;unsigned long long at=n71_layout_le64(b+48),last=0;

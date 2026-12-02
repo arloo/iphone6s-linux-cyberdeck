@@ -85,6 +85,17 @@ static void diagnose(const unsigned char *m,const unsigned char *b)
    flags,level,n,n71_obj_le16(b+40),len,n71_obj_le16(b+44),n71_obj_le16(b+46),
    n71_layout_le32(footer+8),n71_layout_le32(footer+12));
  }
+ if(root&&n<=1024U&&table<=end&&len<=end-table&&n<=len/((flags&4U)?4U:8U)) {
+  unsigned ghosts=0,bad_keys=0,record_bytes=(flags&4U)?4U:8U;
+  for(i=0;i<n;i++) {
+   const unsigned char *p=b+table+record_bytes*i;
+   if(n71_obj_le16(p)==65535U)bad_keys++;
+   if(n71_obj_le16(p+((flags&4U)?2U:4U))==65535U)ghosts++;
+  }
+  pr_info("n71-object-cpu: ROOT_GHOST_SHAPE root_allows_ghosts=%u ghost_records=%u invalid_key_offsets=%u first_key_offset_bytes=%u first_value_offset_bytes=%u\n",
+   !!(n71_layout_le32(b+4056U)&4U),ghosts,bad_keys,n?n71_obj_le16(b+table):0U,
+   n?n71_obj_le16(b+table+((flags&4U)?2U:4U)):0U);
+ }
  shape=n<=1024U&&table<=end&&len<=end-table;
  if(shape)for(i=0;i<n;i++) {
   struct n71_obj_record a;unsigned j;unsigned long long xid,address;
