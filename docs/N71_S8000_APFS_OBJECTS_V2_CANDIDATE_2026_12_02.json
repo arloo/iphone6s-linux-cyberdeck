@@ -27,8 +27,8 @@
   "gzip_CPIO_roundtrip_verified": true,
   "storage_autoload": false,
   "helper_autostart": false,
-  "physically_booted": false,
-  "hardware_loaded": false,
+  "physically_booted": true,
+  "hardware_loaded": true,
   "objects_physically_accepted": false,
   "fresh_attended_boot_required": true,
   "module_name": "n71_s3e_apfs_objects_once",
@@ -82,5 +82,10 @@
     "reference": "N71_S8000_APFS_OBJECTS_OWNER_RESERVE_2026_12_02.md",
     "explicit_warm_authorization_required": true,
     "authorized_warm_temperature_upper_exclusive_tenths_C": 375
-  }
+  },
+  "storage_epoch_consumed": true,
+  "actual_reads": 3,
+  "binding_refused": true,
+  "physical_result": "N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.json",
+  "repeat_same_saved_plan_authorized": false
 }

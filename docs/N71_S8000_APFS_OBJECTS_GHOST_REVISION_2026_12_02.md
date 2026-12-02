@@ -1,5 +1,8 @@
 # Free-queue ghost support and bounded transport completion — 2 December 2026
 
+**Later physical result:** v2 booted and its initial3Reads refused a stale saved checkpoint after iOS. [Actual binding diagnosis](N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.md). The preparation below is historical; refresh references before another object plan.
+
+
 The [first object trial](N71_S8000_APFS_OBJECTS_PHYSICAL_2026_12_02.md) performed five exact guarded Reads, accepted spaceman and refused the first free-queue root. CPU-only inspection of its already copied buffers confirms checksum, mapped identity/type/subtype/transaction range, node flags/level, TOC/free-space bounds and all root-footer checks. The old record decoder refuses the first entry. The leaf root has40keys; no raw key/value/identifier/coordinate/hash was exported. The original owner is nowref2/Live, including the diagnostic reference; NAND Read count stays5.
 
 ## Documented format feature

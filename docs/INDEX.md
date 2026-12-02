@@ -5,6 +5,10 @@ Reviewed 2026-11-17. Current guides lead; dated experiment reports preserve the 
 
 ## Current guides
 
+- [Latest v2 physical trial: stale checkpoint binding refused; CPU-only diagnosis](N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.md)
+- [Sanitized three-Read v2 result](N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.json)
+- [Explicit reserve and warm-trial host policies](N71_S8000_APFS_OBJECTS_OWNER_RESERVE_2026_12_02.md)
+
 - [Prepared ghost-corrected object reader; actual retained-root proof — 2026-12-02](N71_S8000_APFS_OBJECTS_GHOST_REVISION_2026_12_02.md)
 - [Sanitized v2 object candidate](N71_S8000_APFS_OBJECTS_V2_CANDIDATE_2026_12_02.json)
 

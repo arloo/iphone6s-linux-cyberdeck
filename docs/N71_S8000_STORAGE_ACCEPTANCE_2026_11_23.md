@@ -1,6 +1,11 @@
 # N71/S8000 internal NAND — authoritative Git acceptance checkpoint (2026-11-23)
 
-## Current object-stage state and next exact image — 2 December 2026
+## Current v2 result: refresh checkpoint references before object validation
+
+The [actual v2 trial](N71_S8000_APFS_OBJECTS_V2_BINDING_2026_12_02.md) completed three exact guarded Reads, then refused the saved-plan binding before any object/OMAP Read. A CPU-only observer of those same copies confirms valid checksums, valid anchor/pair/reencoded metadata, but changed transaction/OMAP/mapping count after the intervening iOS boot. No parser bug is demonstrated. NAND count remains3; no object validation success or mount is claimed. CSTS7/masters-off/interfaces-removed/all backing held; original owner is ref2/Live after the observer. No same-epoch NAND retry/reset/release. Native-only guarded300mA input resumed within the original deadline. Next: refresh current checkpoint references and use them without an intervening iOS session. Accepted capacity/GPT/ring/multiblock/full-descriptor capability evidence remains closed.
+
+
+## Historical first-object state and v2 preparation — 2 December 2026
 
 Five exact guarded Reads bind the previously selected checkpoint and validate spaceman. The first free-queue root has now also passed the corrected validator using the same retained CPU bytes:40records,31documented implicit ghost values, all header/checksum/identity/bounds/order checks valid. NAND Read count stays5. Other five mapped objects and physical OMAP remain unread. The [measured object result](N71_S8000_APFS_OBJECTS_PHYSICAL_2026_12_02.md) preserves the initial helper refusal and later CPU-only acceptance separately.
 
